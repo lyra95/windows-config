@@ -9,6 +9,11 @@ properties:
         id: AgileBits.1Password
         source: winget
     - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: 1password-cli
+      settings:
+        id: AgileBits.1Password.CLI
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: spotify
       settings:
         id: Spotify.Spotify
