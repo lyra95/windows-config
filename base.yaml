@@ -78,6 +78,11 @@ properties:
         source: winget
     
     - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: openssl
+      settings:
+        id: ShiningLight.OpenSSL.Dev
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: fzf
       settings:
         id: junegunn.fzf
