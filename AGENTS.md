@@ -8,7 +8,7 @@ Each YAML is an independent WinGet DSC schema 0.2 document ending in `properties
 
 | File | Purpose |
 | --- | --- |
-| `base.yaml` | Latest Visual C++ x64 runtime; Developer Mode; WinGet support module; PATH; shell tools, modules, and profile symlink |
+| `base.yaml` | Latest Visual C++ x64 runtime; Developer Mode; WinGet support module; PATH; JetBrains Mono Nerd Font (DEVCOM.JetBrainsMonoNerdFont); shell tools, modules, and profile symlink |
 | `apps.yaml` | Desktop apps shared by personal and work PCs from `winget` |
 | `apps-personal.yaml` | Personal PC apps from `winget` |
 | `apps-work.yaml` | Work PC apps from `winget` |
@@ -20,13 +20,12 @@ Each YAML is an independent WinGet DSC schema 0.2 document ending in `properties
 | `podman.yaml` | Podman Desktop; bundled CLI MSI; `~/.local/bin/docker.exe` symlink to Podman |
 | `wsl.yaml` | WSL and optional Windows features; special execution path below |
 | `hyper-v.yaml` | Hyper-V platform, services, and GUI/PowerShell management tools; no VM creation; reboot required |
-| `font.yaml` | D2Coding fonts for the current user via root-level `font.ps1` |
 | `profile.ps1` | Symlinked to `$PROFILE`; preserve this filename and path |
 | `.gitconfig` | Symlinked to `%USERPROFILE%\.gitconfig`; do not rename |
 | `.home.gitconfig`, `.work.gitconfig` | Git identity only; `hostname` selects work for `SU-01119`, home otherwise; linked as `%USERPROFILE%\.gitconfig-user` and included by `.gitconfig` |
 | `is-work.ps1` | Returns a Boolean for work PC detection using `hostname`; `SU-01119` is work, other hosts are home |
 | `claude-completion.ps1` | Generated from `claude -h`; header records version; regenerate when flags change |
-| `update-non-winget.ps1` | PowerShell Gallery, global npm, installed NVIDIA App, and D2Coding updater |
+| `update-non-winget.ps1` | PowerShell Gallery, global npm, and installed NVIDIA App updater |
 | `makefile` | Only `format`, for `profile.ps1` |
 | `readme.md` | Korean TODO list |
 
@@ -74,17 +73,16 @@ If DSC reports duplicate module versions, inspect `$env:PSModulePath` and `%LOCA
 
 Apply only the configurations you need, one file at a time:
 
-1. `base.yaml` — shared prerequisites and shell setup; reopen the terminal afterward to refresh PATH.
-2. `font.yaml` — fonts for the terminal and editor.
-3. `git.yaml` — Git tools and identity/configuration.
-4. `apps.yaml` — shared desktop applications; then apply `apps-personal.yaml` or `apps-work.yaml` for the intended PC.
-5. `ai.yaml` — AI tools; requires working Node.js/npm, which no YAML currently installs.
-6. `wsl.yaml` — use the PowerShell workaround above; complete any required reboot before using Podman's WSL backend.
-7. `podman.yaml` — container tools and Docker compatibility link.
-8. `nvidia.yaml` — optional NVIDIA App for compatible hardware.
-9. `etc.yaml` — optional MS Store app, kept separate for its prompts.
-10. `maplestory.yaml` — optional game setup; locale changes may require a final reboot.
-11. `hyper-v.yaml` — optional standalone Hyper-V host and management tools; reboot before creating VMs in the GUI.
+1. `base.yaml` — shared prerequisites, terminal and editor font, and shell setup; reopen the terminal afterward to refresh PATH.
+2. `git.yaml` — Git tools and identity/configuration.
+3. `apps.yaml` — shared desktop applications; then apply `apps-personal.yaml` or `apps-work.yaml` for the intended PC.
+4. `ai.yaml` — AI tools; requires working Node.js/npm, which no YAML currently installs.
+5. `wsl.yaml` — use the PowerShell workaround above; complete any required reboot before using Podman's WSL backend.
+6. `podman.yaml` — container tools and Docker compatibility link.
+7. `nvidia.yaml` — optional NVIDIA App for compatible hardware.
+8. `etc.yaml` — optional MS Store app, kept separate for its prompts.
+9. `maplestory.yaml` — optional game setup; locale changes may require a final reboot.
+10. `hyper-v.yaml` — optional standalone Hyper-V host and management tools; reboot before creating VMs in the GUI.
 
 This is a suggested workflow, not a dependency chain. The important boundaries are the runtime bootstrap before configuration, base shell setup before dependent tools, npm before `ai.yaml`, and enabled WSL before using Podman.
 
@@ -93,7 +91,7 @@ This is a suggested workflow, not a dependency chain. The important boundaries a
 - Resources: `Microsoft.WinGet.DSC/WinGetPackage` for WinGet/MS Store, `PSDscResources/Script` for custom steps, `PSDscResources/WindowsOptionalFeature` for Windows features.
 - Put dependencies in resource-level `dependsOn`. Use `directives.securityContext: elevated` only where needed; follow existing symlink patterns.
 - Check helper scripts under `Set-StrictMode -Version Latest`, as used by DSC. Registry entries may lack properties such as `DisplayName`; check property existence before accessing them.
-- Script resources must return a `@{ Result = <string> }` hashtable from `GetScript`. Font installation must preserve existing HKCU font registrations and verify both files and registration values, not just a version marker.
+- Script resources must return a `@{ Result = <string> }` hashtable from `GetScript`.
 - Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.
 - After editing the profile, run `make format` (PSScriptAnalyzer; GNU Make at `C:\Program Files (x86)\GnuWin32\bin`), then `Reload` in the live session.
 - When changing non-WinGet installers, update `update-non-winget.ps1` in the same change if reliable automation exists; otherwise document the update path beside the resource or in the updater. Do not add speculative package managers or WinGet apps to this updater.
@@ -107,4 +105,4 @@ pwsh -File .\update-non-winget.ps1 -WhatIf
 pwsh -File .\update-non-winget.ps1
 ```
 
-Handles PowerShell Gallery modules, global npm packages (including Codex), installed NVIDIA App, and D2Coding installed by `font.yaml`. Fonts use the latest GitHub release and remain per-user; reopen applications to pick up new fonts. `nvidia.ps1` resolves the official x64/ARM64 download link, skips equal/newer versions, verifies the NVIDIA signature, and checks installer exit code and installed version. A changed page/link format fails explicitly; keep it synchronized with NVIDIA's download page. Update Podman CLI through Podman Desktop.
+Handles PowerShell Gallery modules, global npm packages (including Codex), and the installed NVIDIA App. `nvidia.ps1` resolves the official x64/ARM64 download link, skips equal/newer versions, verifies the NVIDIA signature, and checks installer exit code and installed version. A changed page/link format fails explicitly; keep it synchronized with NVIDIA's download page. Update Podman CLI through Podman Desktop.
