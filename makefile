@@ -1,4 +1,4 @@
-.PHONY: check fmt lint validate test update update-powershell update-npm update-nvidia
+.PHONY: check fmt lint validate test update update-powershell update-npm
 
 CONFIG ?= personal.yaml
 PWSH := pwsh.exe -NoLogo -NoProfile -NonInteractive
@@ -29,13 +29,10 @@ test:
 
 # 한 항목이 실패해도 나머지를 실행하고 마지막에 실패 상태를 반환한다.
 update:
-	"$(MAKE)" --keep-going update-powershell update-npm update-nvidia
+	"$(MAKE)" --keep-going update-powershell update-npm
 
 update-powershell:
 	$(PWSH) -Command "Update-PSResource -Repository PSGallery -TrustRepository -ErrorAction Stop"
 
 update-npm:
 	$(if $(shell where.exe npm.cmd 2>NUL),npm.cmd update --global,@echo npm.cmd가 없어 건너뜁니다.)
-
-update-nvidia:
-	$(PWSH) -File features/nvidia/nvidia.ps1 -Mode Update

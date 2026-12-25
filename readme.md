@@ -85,11 +85,7 @@ dsc config test -f .\work.yaml
 | `personal` | `features/apps/personal.yaml` | `features/git/.home.gitconfig` |
 | `work`     | `features/apps/work.yaml`     | `features/git/.work.gitconfig` |
 
-두 프로필 모두 공통 앱과 Windows Terminal, JetBrains Mono Nerd Font를 설치한다. 카카오톡은 재설치 확인 창이 반복돼 평소에는 건너뛴다. 최초 설정에서만 아래처럼 `installKaKao`를 켠다. 회사 PC에서는 `work.yaml`을 사용한다.
-
-```powershell
-dsc config -p '{"parameters":{"installKaKao":true}}' set -f .\personal.yaml
-```
+두 프로필 모두 카카오톡과 NVIDIA App을 Microsoft Store에서 설치한다. Windows Terminal과 JetBrains Mono Nerd Font도 공통으로 설치한다.
 
 ## 심볼릭 링크
 
@@ -118,7 +114,6 @@ DSC가 각각 `~/.common.gitconfig`과 프로필별 파일(`~/.home.gitconfig` �
 | `features/wsl/default.yaml`     | 관리자 | WSL 및 가상 머신 플랫폼. 필요시 재부팅                                                    |
 | `features/podman/default.yaml`  | 일반   | WSL 준비 후 Desktop, CLI와 docker.exe 링크 설정                                           |
 | `features/hyper-v/default.yaml` | 관리자 | 지원 에디션 및 펌웨어 가상화 필요. 적용 후 수동 재부팅                                    |
-| `features/nvidia/default.yaml`  | 일반   | 호환 GPU에서 NVIDIA App 설치                                                              |
 | `features/games/default.yaml`   | 일반   | 넥슨 플러그                                                                               |
 | `features/games/locale.yaml`    | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅                                  |
 
@@ -151,13 +146,12 @@ Claude CLI 구성 적용 후 PowerShell을 다시 열면 `features/powershell/pr
 
 ```powershell
 make -n update           # 실행할 명령만 표시
-make update              # 아래 세 작업을 차례로 실행
+make update              # 아래 두 작업을 차례로 실행
 make update-powershell   # Update-PSResource로 PSGallery 모듈 업데이트
 make update-npm          # npm이 있으면 전역 패키지 업데이트
-make update-nvidia       # 이미 설치된 NVIDIA App만 업데이트
 ```
 
-저장소 루트에서 GNU Make로 실행한다. `make update`는 한 작업이 실패해도 나머지 작업을 시도하며, 실패한 작업이 있으면 0이 아닌 종료 코드를 반환한다. PowerShell 모듈은 실행 중에만 PSGallery를 신뢰하며 저장소 설정은 변경하지 않는다. `make -n update`는 업데이트 가능 여부를 조회하지 않는다. Podman CLI는 Desktop에서 업데이트한다.
+저장소 루트에서 GNU Make로 실행한다. `make update`는 한 작업이 실패해도 나머지 작업을 시도하며, 실패한 작업이 있으면 0이 아닌 종료 코드를 반환한다. PowerShell 모듈은 실행 중에만 PSGallery를 신뢰하며 저장소 설정은 변경하지 않는다. `make -n update`는 업데이트 가능 여부를 조회하지 않는다. Podman CLI는 Desktop에서 업데이트한다. NVIDIA App 업데이트는 앱에서 관리한다.
 
 ## 포맷과 검사
 

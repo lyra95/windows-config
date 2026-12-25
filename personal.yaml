@@ -3,11 +3,6 @@ directives:
   securityContext: restricted
   resourceDiscovery: duringDeployment
 
-parameters:
-  installKaKao:
-    type: bool
-    defaultValue: false
-
 variables:
   profile: personal
 
@@ -51,7 +46,6 @@ resources:
       - "[resourceId('Microsoft.DSC/Include', 'Profile')]"
     properties:
       profile: "[variables('profile')]"
-      installKaKao: "[parameters('installKaKao')]"
 
   - name: AI
     type: lyra95/AI

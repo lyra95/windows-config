@@ -1,9 +1,0 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
-
-resources:
-  # 설치 시 재설치 여부를 묻는 창이 나타날 수 있다.
-  - name: kakaotalk
-    type: Microsoft.WinGet/Package
-    properties:
-      id: XP9K178L5G0JQ0
-      source: msstore

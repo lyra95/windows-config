@@ -50,4 +50,4 @@ make -n update
 make update
 ```
 
-Handles PowerShell Gallery modules, global npm packages (including Codex), and the installed NVIDIA App. `features/nvidia/nvidia.ps1` resolves the official x64/ARM64 download link, skips equal/newer versions, verifies the NVIDIA signature, and checks installer exit code and installed version. A changed page/link format fails explicitly; keep it synchronized with NVIDIA's download page. Update Podman CLI through Podman Desktop.
+Handles PowerShell Gallery modules and global npm packages (including Codex). Update NVIDIA App and Podman Desktop through their own interfaces.
