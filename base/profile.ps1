@@ -67,6 +67,11 @@ if (Get-Command codex -ErrorAction SilentlyContinue) {
     Invoke-Expression (codex completion powershell | Out-String)
 }
 
+# Claude 전용 자동완성
+if (Get-Command carapace -CommandType Application -ErrorAction SilentlyContinue) {
+    carapace claude powershell | Out-String | Invoke-Expression
+}
+
 # podman
 Set-Alias -Name docker -Value podman
 Register-ArgumentCompleter -CommandName 'podman', 'docker' -ScriptBlock {

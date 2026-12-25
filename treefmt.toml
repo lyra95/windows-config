@@ -1,4 +1,3 @@
-# Windows 경로의 구분자도 일치하도록 제외 패턴에 ? 사용
 [formatter.powershell]
 command = "pwsh"
 options = [
@@ -8,7 +7,6 @@ options = [
   "scripts/format-powershell.ps1",
 ]
 includes = ["*.ps1", "*.psd1"]
-excludes = ["ai?claude-completion.ps1"]
 
 [formatter.prettier]
 command = "npx.cmd"

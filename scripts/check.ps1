@@ -124,9 +124,6 @@ $scriptCount = 0
 if ($Mode -eq 'Lint') {
     $analyzerSettings = Import-PowerShellDataFile ./PSScriptAnalyzerSettings.psd1
     foreach ($file in ($files -match '\.psd?1$')) {
-        if ($file -eq 'ai/claude-completion.ps1') {
-            continue
-        }
         foreach ($issue in (Test-PowerShellSource -Location $file)) {
             $issues.Add($issue)
         }

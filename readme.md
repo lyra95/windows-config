@@ -63,7 +63,7 @@ dsc config test -f .\work.yaml
 
 `scripts/link.ps1`은 PowerShell 프로필과 Podman의 `docker.exe` 경로를 조회하고 같은 이름의 일반 파일을 `.backup-<GUID>` 접미사로 백업한다.
 
-OpenDSC가 `~/.gitconfig-common`, `~/.gitconfig-user`, `~/.config/my-ps-scripts/claude-completion.ps1`을 연결한다. 링크 위치에 일반 파일이나 폴더가 있으면 그대로 두고 오류를 반환한다. Claude 자동완성의 상위 폴더는 기본 구성에서 생성한다.
+OpenDSC가 `~/.gitconfig-common`과 `~/.gitconfig-user`를 연결한다. 링크 위치에 일반 파일이나 폴더가 있으면 그대로 두고 오류를 반환한다.
 
 ## Git 설정
 
@@ -78,7 +78,7 @@ DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로�
 | 경로                          | 권한   | 참고                                                                                      |
 | ----------------------------- | ------ | ----------------------------------------------------------------------------------------- |
 | `apps/store.yaml`             | 일반   | 카카오톡 재설치 확인 창 때문에 분리                                                       |
-| `ai/ai.yaml`                  | 일반   | uv, Codex, Claude. Node.js와 npm 필요                                                     |
+| `ai/ai.yaml`                  | 일반   | uv, Codex, Claude, Carapace. Node.js와 npm 필요                                           |
 | `ai/comfy.yaml`               | 일반   | ComfyUI                                                                                   |
 | `dev/k8s.yaml`                | 일반   | kubectl, Helm, Kustomize                                                                  |
 | `dev/rust-system.yaml`        | 관리자 | VS 2022 Build Tools, C++ 도구와 Windows SDK 설치. 업데이트는 Visual Studio Installer 사용 |
@@ -89,6 +89,10 @@ DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로�
 | `nvidia/nvidia.yaml`          | 일반   | 호환 GPU에서 NVIDIA App 설치                                                              |
 | `games/maplestory.yaml`       | 일반   | 넥슨 플러그                                                                               |
 | `games/locale.yaml`           | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅                                  |
+
+## Claude 자동완성
+
+`ai/ai.yaml` 적용 후 PowerShell을 다시 열면 `base/profile.ps1`에서 `carapace claude powershell`로 Claude 전용 자동완성을 등록한다. 명령과 옵션 후보는 Carapace 버전에 따라 달라진다. 1.8.6에서는 `--model`에 일부 별칭만 표시되고 `--prompt-suggestions`의 값 후보는 제공되지 않는다.
 
 ## 업데이트
 
@@ -128,7 +132,6 @@ treefmt .\base\profile.ps1         # 파일 하나만 포맷
 
 PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋에서 한 줄 블록 예외를 끄고 후행 공백을 정리한다.
 YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
-자동 생성된 `ai/claude-completion.ps1`은 포맷과 PowerShell 린트에서 제외한다.
 
 `make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.
 `bootstrap.yaml`은 `winget configure validate`로 검사하고 나머지는 설치된 DSC와 리소스의 스키마로 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.

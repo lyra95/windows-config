@@ -37,8 +37,8 @@ resources:
       id: Anthropic.ClaudeCode
       source: winget
 
-  - name: ClaudeCompletion
-    type: OpenDsc.FileSystem/SymbolicLink
+  - name: Carapace
+    type: Microsoft.WinGet/Package
     properties:
-      path: "[path(envvar('USERPROFILE'), '.config', 'my-ps-scripts', 'claude-completion.ps1')]"
-      target: "[path(envvar('DSC_CONFIG_ROOT'), 'claude-completion.ps1')]"
+      id: rsteube.Carapace
+      source: winget
