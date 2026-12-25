@@ -17,8 +17,8 @@ resources:
       id: RedHat.Podman-Desktop
       source: winget
 
-  - name: DockerDestination
-    type: lyra95.FileSystem/LinkDestination
+  - name: DockerSymlink
+    type: lyra95.FileSystem/FileSymbolicLink
     dependsOn:
       - "[resourceId('Microsoft.WinGet/Package', 'PodmanCli')]"
     properties:
@@ -28,11 +28,3 @@ resources:
         [coalesce(tryWhich('podman.exe'),
         tryWhich(path(envvar('LOCALAPPDATA'), 'Programs', 'Podman', 'podman.exe')),
         path(envvar('ProgramFiles'), 'RedHat', 'Podman', 'podman.exe'))]
-
-  - name: DockerSymlink
-    type: OpenDsc.FileSystem/SymbolicLink
-    dependsOn:
-      - "[resourceId('lyra95.FileSystem/LinkDestination', 'DockerDestination')]"
-    properties:
-      path: "[reference(resourceId('lyra95.FileSystem/LinkDestination', 'DockerDestination')).ResolvedPath]"
-      target: "[reference(resourceId('lyra95.FileSystem/LinkDestination', 'DockerDestination')).Target]"

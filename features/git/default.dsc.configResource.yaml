@@ -37,13 +37,13 @@ resources:
       source: winget
 
   - name: GitCommon
-    type: OpenDsc.FileSystem/SymbolicLink
+    type: lyra95.FileSystem/FileSymbolicLink
     properties:
       path: "[path(envvar('USERPROFILE'), '.common.gitconfig')]"
       target: "[path(envvar('DSC_CONFIG_ROOT'), '.common.gitconfig')]"
 
   - name: GitUser
-    type: OpenDsc.FileSystem/SymbolicLink
+    type: lyra95.FileSystem/FileSymbolicLink
     properties:
       path: "[path(envvar('USERPROFILE'), variables('identityFile'))]"
       target: "[path(envvar('DSC_CONFIG_ROOT'), variables('identityFile'))]"
@@ -52,8 +52,8 @@ resources:
     type: lyra95.Git/GitConfigSet
     dependsOn:
       - "[resourceId('Microsoft.WinGet/Package', 'git')]"
-      - "[resourceId('OpenDsc.FileSystem/SymbolicLink', 'GitCommon')]"
-      - "[resourceId('OpenDsc.FileSystem/SymbolicLink', 'GitUser')]"
+      - "[resourceId('lyra95.FileSystem/FileSymbolicLink', 'GitCommon')]"
+      - "[resourceId('lyra95.FileSystem/FileSymbolicLink', 'GitUser')]"
     properties:
       key: include.path
       value:

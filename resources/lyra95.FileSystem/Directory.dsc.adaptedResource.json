@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/PowerShell/DSC/main/schemas/v3/bundled/resource/adapted/manifest.vscode.json",
-  "type": "lyra95.FileSystem/LinkDestination",
+  "type": "lyra95.FileSystem/Directory",
   "kind": "resource",
   "version": "1.0.0",
   "capabilities": ["get", "test", "set"],
@@ -9,14 +9,10 @@
   "schema": {
     "embedded": {
       "type": "object",
-      "required": ["path", "target"],
+      "required": ["path"],
       "additionalProperties": false,
       "properties": {
         "path": {
-          "type": "string",
-          "minLength": 1
-        },
-        "target": {
           "type": "string",
           "minLength": 1
         }

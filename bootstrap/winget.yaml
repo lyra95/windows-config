@@ -16,10 +16,4 @@ properties:
         id: 9PCX3HX4HZ0Z
         source: msstore
 
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      id: OpenDscResources
-      settings:
-        id: OpenDsc.Resources
-        source: winget
-
   configurationVersion: 0.2.0

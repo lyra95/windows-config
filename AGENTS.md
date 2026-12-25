@@ -4,7 +4,7 @@ Personal Windows dotfiles. No build, test suite, or CI. Preserve nearby Korean c
 
 ## Configuration
 
-Use native DSC 3.4.0-preview.5 with `dsc config` from the repository root. The only exception is `bootstrap/winget.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7, DSC and OpenDsc.Resources. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for the file map, prerequisites and commands.
+Use native DSC 3.4.0-preview.5 with `dsc config` from the repository root. The only exception is `bootstrap/winget.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7 and DSC. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for the file map, prerequisites and commands.
 
 - Run `bootstrap/system.yaml` elevated for the runtime and Developer Mode. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
 - Both user entry points load bootstrap before the common user environment. Pass the entry point profile (personal or work) to `lyra95/Apps` and `lyra95/Git`. Keep app selection and Git identity mapping inside the respective resources. Use `default.yaml` for ordinary features and `default.dsc.configResource.yaml` for configuration resources. Make discovers resource directories under `features/*` and `resources/*` for `DSC_RESOURCE_PATH`. For direct DSC commands follow `readme.md`. Configuration resources resolve relative paths from their own directory. Bootstrap and profile scripts use the repository root.
@@ -35,7 +35,7 @@ Run `features/games/default.yaml` as the normal user. Only `features/games/local
 
 - Follow [General Coding Style](docs/coding-style/general.md) for all code changes, including PowerShell embedded in DSC YAML.
 - Use `Microsoft.WinGet/Package`, `Microsoft.Windows/Registry`, `Microsoft.Windows/OptionalFeatureList` and `Microsoft.DSC/Include`. Use `Microsoft.DSC.Transitional/PowerShellScript` only when no existing resource or tool covers the task. Use resource-level `dependsOn` with DSC `resourceId()` expressions. Script tests return a Boolean. Keep set operations idempotent.
-- Use separate `OpenDsc.FileSystem/SymbolicLink` resources for `~/.common.gitconfig` and the selected profile (`~/.home.gitconfig` or `~/.work.gitconfig`). Leave conflicting regular files in place. Preserve dynamic paths and backups for PowerShell profile and Podman links. Register Carapace only for Claude in `features/powershell/profile.ps1` so other CLI completers stay intact.
+- Use `lyra95.FileSystem/FileSymbolicLink` for Git includes, the PowerShell profile and Podman. Resolve paths dynamically and replace conflicting files without backups. Register Carapace only for Claude in `features/powershell/profile.ps1` so other CLI completers stay intact.
 - Check helpers under `Set-StrictMode -Version Latest`. Registry entries may lack properties such as DisplayName.
 - Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.
 - Run `make fmt` for treefmt and `make check` for static checks (`make lint` and `make validate`). After editing the profile, run `Reload` in the live PowerShell session. Use `make test CONFIG=personal.yaml` or the appropriate entry point for machine state checks. A mismatch returns a nonzero exit code.

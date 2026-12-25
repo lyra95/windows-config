@@ -2,7 +2,7 @@ $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
   - name: MyPsScripts
-    type: OpenDsc.FileSystem/Directory
+    type: lyra95.FileSystem/Directory
     properties:
       path: "[path(envvar('USERPROFILE'), '.config', 'my-ps-scripts')]"
 
@@ -28,16 +28,8 @@ resources:
           version: "*"
           scope: CurrentUser
 
-  - name: ProfileDestination
-    type: lyra95.FileSystem/LinkDestination
-    properties:
-      path: $PROFILE.CurrentUserCurrentHost
-      target: "[path(envvar('DSC_CONFIG_ROOT'), 'features', 'powershell', 'profile.ps1')]"
-
   - name: PowerShellProfile
-    type: OpenDsc.FileSystem/SymbolicLink
-    dependsOn:
-      - "[resourceId('lyra95.FileSystem/LinkDestination', 'ProfileDestination')]"
+    type: lyra95.FileSystem/FileSymbolicLink
     properties:
-      path: "[reference(resourceId('lyra95.FileSystem/LinkDestination', 'ProfileDestination')).ResolvedPath]"
-      target: "[reference(resourceId('lyra95.FileSystem/LinkDestination', 'ProfileDestination')).Target]"
+      path: "[envvar('PS_PROFILE_PATH')]"
+      target: "[path(envvar('DSC_CONFIG_ROOT'), 'features', 'powershell', 'profile.ps1')]"

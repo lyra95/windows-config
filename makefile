@@ -5,7 +5,7 @@ PWSH := pwsh.exe -NoLogo -NoProfile -NonInteractive
 empty :=
 space := $(empty) $(empty)
 RESOURCE_DIRS := $(sort $(dir $(wildcard features/*/*.dsc.configResource.yaml resources/*/*.dsc.adaptedResource.json)))
-# OpenDSC가 심볼릭 링크 대상을 비교할 때 Windows 경로 구분자를 유지한다.
+# DSC 리소스 검색 경로에 Windows 경로 구분자를 사용한다.
 RESOURCE_PATHS := $(CURDIR)/$(subst $(space),;$(CURDIR)/,$(RESOURCE_DIRS))
 export DSC_RESOURCE_PATH := $(subst /,\,$(RESOURCE_PATHS))$(if $(DSC_RESOURCE_PATH),;$(DSC_RESOURCE_PATH))
 

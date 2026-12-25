@@ -10,17 +10,16 @@
 winget install --id Microsoft.VCRedist.2015+.x64 --exact --source winget --scope machine
 ```
 
-`bootstrap/winget.yaml`은 PowerShell 7, Microsoft DSC 프리뷰, OpenDSC Resources를 설치한다. WinGet이 OpenDSC에 필요한 .NET 10 런타임도 설치한다. DSC 설치 전에도 실행할 수 있도록 이 파일만 WinGet 구성 0.2를 사용한다.
+`bootstrap/winget.yaml`은 PowerShell 7과 Microsoft DSC 프리뷰를 설치한다. DSC 설치 전에도 실행할 수 있도록 이 파일만 WinGet 구성 0.2를 사용한다.
 
 ```powershell
 winget configure -f .\bootstrap\winget.yaml
 ```
 
-기존 PC에 OpenDSC만 추가하려면 아래 두 번째 명령을 실행한다. Microsoft Store 사용이 제한된 PC에서는 두 명령을 실행하고 [DSC 공식 릴리스](https://github.com/PowerShell/DSC/releases)에서 Windows용 MSIX 번들을 설치한다.
+Microsoft Store 사용이 제한된 PC에서는 아래 명령으로 PowerShell 7을 설치하고 [DSC 공식 릴리스](https://github.com/PowerShell/DSC/releases)에서 Windows용 MSIX 번들을 설치한다.
 
 ```powershell
 winget install --id Microsoft.PowerShell --exact --source winget
-winget install --id OpenDsc.Resources --exact --source winget
 ```
 
 AI 구성 리소스는 DSC 3.4.0-preview.5부터 지원한다. Store 버전이 낮으면 [공식 릴리스](https://github.com/PowerShell/DSC/releases/tag/v3.4.0-preview.5)의 Windows 번들로 업데이트한다. 기존 안정판과 명령 별칭이 겹치면 프리뷰 설치를 확인한 뒤 안정판을 제거한다.
@@ -36,15 +35,13 @@ $env:Path += ";$HOME\.local\bin"
 dsc resource schema -r Microsoft.Windows/Registry
 ```
 
-PowerShell 7에서 아래 리소스가 모두 표시되는지 확인한다. `bootstrap/dsc.yaml`은 포맷과 린트에 필요한 PSScriptAnalyzer를, `features/powershell/default.yaml`은 프로필에 필요한 PSFzf를 현재 사용자에게 설치한다. 검사 환경은 WinGet 1.30.320, DSC 3.4.0-preview.5, PowerShell 7.7.1(PSResourceGet 1.3.1), OpenDSC Resources 0.5.1이다.
+PowerShell 7에서 아래 리소스가 모두 표시되는지 확인한다. `bootstrap/dsc.yaml`은 포맷과 린트에 필요한 PSScriptAnalyzer를, `features/powershell/default.yaml`은 프로필에 필요한 PSFzf를 현재 사용자에게 설치한다. 검사 환경은 WinGet 1.30.320, DSC 3.4.0-preview.5, PowerShell 7.7.1(PSResourceGet 1.3.1)이다.
 
 ```powershell
 pwsh --version
 dsc --version
 dsc resource list Microsoft.WinGet/Package
 dsc resource list Microsoft.PowerShell.PSResourceGet/PSResourceList
-dsc resource list OpenDsc.FileSystem/Directory
-dsc resource list OpenDsc.FileSystem/SymbolicLink
 ```
 
 ## 적용 순서
@@ -59,7 +56,8 @@ dsc config test -f .\bootstrap\system.yaml
 2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 진입점 모두 Codex를 사용하므로 먼저 `node --version`과 `npm.cmd --version`이 동작하는지 확인한다. 두 구성 모두 `features/environment/default.yaml`에서 `lyra95.Environment/UserPathEntry`로 사용자 PATH에 `~/.local/bin`을 추가한다. 기존 경로는 순서와 표기를 유지한다. 이어 `features/powershell/default.yaml`에서 Starship, fzf, PSFzf를 설치하고 개인 스크립트 폴더를 만든 뒤 PowerShell 프로필을 연결한다.
 
 ```powershell
-# 직접 dsc를 실행하는 세션에서 설정한다. make는 이 경로를 자동으로 추가한다.
+# 직접 dsc를 실행하는 PowerShell 7 콘솔에서 설정한다. make test는 자동으로 설정한다.
+$env:PS_PROFILE_PATH = $PROFILE.CurrentUserCurrentHost
 $dirs = Get-ChildItem features/*/*.dsc.configResource.yaml, resources/*/*.dsc.adaptedResource.json | Select-Object -ExpandProperty DirectoryName -Unique
 $env:DSC_RESOURCE_PATH = (@($dirs) + @($env:DSC_RESOURCE_PATH) | Where-Object { $_ }) -join ';'
 
@@ -91,9 +89,7 @@ DSC는 `DSC_RESOURCE_PATH`에서 `*.dsc.adaptedResource.json`을 찾아 매니�
 
 ## 심볼릭 링크
 
-`lyra95.FileSystem/LinkDestination`은 링크 원본을 확인하고 기존 일반 파일을 `.backup-<GUID>` 접미사로 백업한다. `path`에 `$PROFILE.CurrentUserCurrentHost`를 지정하면 PowerShell 콘솔의 실제 프로필 경로를 조회한다. Podman은 PATH와 기본 설치 경로에서 찾는다. `OpenDsc.FileSystem/SymbolicLink`가 확인된 경로로 링크를 만든다.
-
-OpenDSC가 `~/.common.gitconfig`과 프로필별 파일(`~/.home.gitconfig` 또는 `~/.work.gitconfig`)를 연결한다. 링크 위치에 일반 파일이나 폴더가 있으면 그대로 두고 오류를 반환한다.
+`lyra95.FileSystem/FileSymbolicLink`는 Git 설정 링크, PowerShell 프로필, `~/.local/bin/docker.exe` 위치의 일반 파일이나 잘못된 링크를 백업 없이 교체한다. 원본이 없거나 링크 위치가 폴더이면 중단한다. Podman은 PATH와 기본 설치 경로에서 찾는다.
 
 ## Git 설정
 

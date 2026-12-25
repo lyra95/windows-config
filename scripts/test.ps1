@@ -18,6 +18,7 @@ function Get-DscMismatch {
     }
 }
 
+$env:PS_PROFILE_PATH = $PROFILE.CurrentUserCurrentHost
 $output = dsc config test -f $Path -o json
 if ($LASTEXITCODE -ne 0) {
     throw "DSC 검사 실패 ($Path, exit $LASTEXITCODE)"
