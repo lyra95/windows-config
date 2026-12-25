@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/dsc/configResource.vscode.json
+# TODO: 공식 스키마 URL이 정상화되면 위 지정과 schemas/dsc/의 로컬 스키마 및 라이선스를 삭제한다.
+$schema: https://aka.ms/dsc/schemas/vNext/bundled/configResource/configResource.json
+manifest:
+  type: lyra95/AI
+  version: 1.0.0
+  operations: [get, set, test]
+
+directives:
+  securityContext: restricted
+
+parameters:
+  enableComfy:
+    type: bool
+    defaultValue: false
+
+resources:
+  - name: uv
+    type: Microsoft.WinGet/Package
+    properties:
+      id: astral-sh.uv
+      source: winget
+
+  - name: Codex
+    type: Microsoft.DSC/Include
+    properties:
+      configurationFile: ./codex.yaml
+
+  - name: Claude
+    type: Microsoft.DSC/Include
+    properties:
+      configurationFile: ./claude.yaml
+
+  - name: Comfy
+    type: Microsoft.DSC/Include
+    condition: "[parameters('enableComfy')]"
+    properties:
+      configurationFile: ./comfy.yaml
+
+outputs:
+  enableComfy:
+    type: bool
+    value: "[parameters('enableComfy')]"

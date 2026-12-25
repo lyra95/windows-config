@@ -55,8 +55,29 @@ function Get-DscSchema {
 function Test-DscDocument {
     param([string]$Path, [string]$Json)
 
+    if ($Path -like '*.dsc.configResource.yaml') {
+        $validation = dsc config validate -f $Path -o json | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0 -or $validation.valid -ne $true) {
+            throw "DSC 구성 리소스 검증 실패 ($Path)"
+        }
+        return
+    }
+
     $null = Test-Json -Json $Json -Schema (Get-DscSchema configuration) -ErrorAction Stop
     $document = $Json | ConvertFrom-Json -AsHashtable
+    $resolvedProperties = @{}
+    if ($document['parameters'] -or $document['variables']) {
+        # 진입점의 매개변수와 변수를 실제 타입으로 검사한다. envvar()는 실행 시에만 평가할 수 있다.
+        $resolved = dsc config resolve -f $Path -o json `
+            --preserve-properties lyra95.Environment/UserPathEntry `
+            --preserve-properties OpenDsc.FileSystem/Directory | ConvertFrom-Json -AsHashtable
+        if ($LASTEXITCODE -ne 0) {
+            throw "DSC 진입점 해석 실패 ($Path)"
+        }
+        foreach ($item in $resolved.resources) {
+            $resolvedProperties["$($item.type)/$($item.name)"] = $item.properties
+        }
+    }
     $dependencies = @{}
     foreach ($resource in $document.resources) {
         $id = "[resourceId('$($resource.type)', '$($resource.name)')]"
@@ -72,7 +93,7 @@ function Test-DscDocument {
             continue
         }
 
-        $properties = $resource.properties
+        $properties = $resolvedProperties["$($resource.type)/$($resource.name)"] ?? $resource.properties
         $schema = Get-DscSchema $resource.type
         try {
             $null = Test-Json -Json (ConvertTo-Json -InputObject $properties -Depth 100 -Compress) -Schema $schema -ErrorAction Stop

@@ -1,0 +1,7 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+resources:
+  - name: LocalBin
+    type: lyra95.Environment/UserPathEntry
+    properties:
+      directory: "[path(envvar('USERPROFILE'), '.local', 'bin')]"

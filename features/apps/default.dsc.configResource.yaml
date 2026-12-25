@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schemas/dsc/configResource.vscode.json
+$schema: https://aka.ms/dsc/schemas/vNext/bundled/configResource/configResource.json
+manifest:
+  type: lyra95/Apps
+  version: 1.0.0
+  operations: [get, set, test]
+
+directives:
+  securityContext: restricted
+
+parameters:
+  profile:
+    type: string
+    allowedValues: [personal, work]
+  installKaKao:
+    type: bool
+    defaultValue: false
+
+resources:
+  - name: Common
+    type: Microsoft.DSC/Include
+    properties:
+      configurationFile: ./common.yaml
+
+  - name: Terminal
+    type: Microsoft.DSC/Include
+    properties:
+      configurationFile: ./terminal.yaml
+
+  - name: Kakao
+    type: Microsoft.DSC/Include
+    condition: "[parameters('installKaKao')]"
+    properties:
+      configurationFile: ./kakao.yaml
+
+  - name: Personal
+    type: Microsoft.DSC/Include
+    condition: "[equals(parameters('profile'), 'personal')]"
+    properties:
+      configurationFile: ./personal.yaml
+
+  - name: Work
+    type: Microsoft.DSC/Include
+    condition: "[equals(parameters('profile'), 'work')]"
+    properties:
+      configurationFile: ./work.yaml
+
+outputs:
+  profile:
+    type: string
+    value: "[parameters('profile')]"
+  installKaKao:
+    type: bool
+    value: "[parameters('installKaKao')]"

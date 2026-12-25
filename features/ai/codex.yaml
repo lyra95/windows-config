@@ -1,0 +1,13 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+directives:
+  securityContext: restricted
+
+resources:
+  # WinGet 패키지쪽은 OpenAI가 관리를 안해서 엉망임
+  # https://github.com/openai/codex/issues/28321
+  # https://github.com/openai/codex/issues/38975
+  # https://github.com/openai/codex/issues/51721
+  - name: CodexCli
+    type: lyra95.Npm/NpmGlobalPackage
+    properties:
+      name: "@openai/codex"

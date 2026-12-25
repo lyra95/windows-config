@@ -3,53 +3,66 @@ directives:
   securityContext: restricted
   resourceDiscovery: duringDeployment
 
+parameters:
+  installKaKao:
+    type: bool
+    defaultValue: false
+
+variables:
+  profile: work
+
 resources:
   - name: Bootstrap
     type: Microsoft.DSC/Include
     properties:
       configurationFile: ./bootstrap/dsc.yaml
 
-  - name: Base
+  - name: Environment
     type: Microsoft.DSC/Include
     dependsOn:
       - "[resourceId('Microsoft.DSC/Include', 'Bootstrap')]"
     properties:
-      configurationFile: ./features/base/base.yaml
+      configurationFile: ./features/environment/default.yaml
 
   - name: Profile
     type: Microsoft.DSC/Include
     dependsOn:
-      - "[resourceId('Microsoft.DSC/Include', 'Base')]"
+      - "[resourceId('Microsoft.DSC/Include', 'Environment')]"
     properties:
-      configurationFile: ./features/powershell/powershell.yaml
+      configurationFile: ./features/powershell/default.yaml
 
   - name: Git
+    type: lyra95/Git
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Profile')]"
+    properties:
+      profile: "[variables('profile')]"
+
+  - name: OnePassword
     type: Microsoft.DSC/Include
     dependsOn:
       - "[resourceId('Microsoft.DSC/Include', 'Profile')]"
     properties:
-      configurationFile: ./features/git/git.yaml
-      parametersContent: |
-        parameters:
-          identity: work
+      configurationFile: ./features/1password/default.yaml
 
   - name: Apps
-    type: Microsoft.DSC/Include
+    type: lyra95/Apps
     dependsOn:
       - "[resourceId('Microsoft.DSC/Include', 'Profile')]"
     properties:
-      configurationFile: ./features/apps/common.yaml
-
-  - name: AppsWork
-    type: Microsoft.DSC/Include
-    dependsOn:
-      - "[resourceId('Microsoft.DSC/Include', 'Apps')]"
-    properties:
-      configurationFile: ./features/apps/work.yaml
+      profile: "[variables('profile')]"
+      installKaKao: "[parameters('installKaKao')]"
 
   - name: Perforce
     type: Microsoft.DSC/Include
     dependsOn:
-      - "[resourceId('Microsoft.DSC/Include', 'Apps')]"
+      - "[resourceId('lyra95/Apps', 'Apps')]"
     properties:
-      configurationFile: ./features/p4/p4.yaml
+      configurationFile: ./features/p4/default.yaml
+
+  - name: AI
+    type: lyra95/AI
+    dependsOn:
+      - "[resourceId('lyra95/Apps', 'Apps')]"
+    properties:
+      enableComfy: false

@@ -1,0 +1,14 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+resources:
+  - name: 1password
+    type: Microsoft.WinGet/Package
+    properties:
+      id: AgileBits.1Password
+      source: winget
+
+  - name: 1PasswordCli
+    type: Microsoft.WinGet/Package
+    properties:
+      id: AgileBits.1Password.CLI
+      source: winget

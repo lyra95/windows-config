@@ -1,9 +1,17 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+# yaml-language-server: $schema=../../schemas/dsc/configResource.vscode.json
+$schema: https://aka.ms/dsc/schemas/vNext/bundled/configResource/configResource.json
+manifest:
+  type: lyra95/Git
+  version: 1.0.0
+  operations: [get, set, test]
+
+directives:
+  securityContext: restricted
 
 parameters:
-  identity:
+  profile:
     type: string
-    allowedValues: [home, work]
+    allowedValues: [personal, work]
 
 resources:
   - name: fork
@@ -28,13 +36,13 @@ resources:
     type: OpenDsc.FileSystem/SymbolicLink
     properties:
       path: "[path(envvar('USERPROFILE'), '.gitconfig-common')]"
-      target: "[path(envvar('DSC_CONFIG_ROOT'), 'features', 'git', '.gitconfig')]"
+      target: "[path(envvar('DSC_CONFIG_ROOT'), '.gitconfig')]"
 
   - name: GitUser
     type: OpenDsc.FileSystem/SymbolicLink
     properties:
       path: "[path(envvar('USERPROFILE'), '.gitconfig-user')]"
-      target: "[path(envvar('DSC_CONFIG_ROOT'), 'features', 'git', concat('.', parameters('identity'), '.gitconfig'))]"
+      target: "[path(envvar('DSC_CONFIG_ROOT'), if(equals(parameters('profile'), 'work'), '.work.gitconfig', '.home.gitconfig'))]"
 
   # Git이 자동으로 기록하는 설정은 사용자 홈의 일반 파일에 보관
   - name: gitconfig
@@ -45,6 +53,11 @@ resources:
       - "[resourceId('OpenDsc.FileSystem/SymbolicLink', 'GitUser')]"
     properties:
       testScript: |
-        & "$env:DSC_CONFIG_ROOT\features\git\local-config.ps1" -Mode Test
+        & "$env:DSC_CONFIG_ROOT\local-config.ps1" -Mode Test
       setScript: |
-        & "$env:DSC_CONFIG_ROOT\features\git\local-config.ps1" -Mode Set
+        & "$env:DSC_CONFIG_ROOT\local-config.ps1" -Mode Set
+
+outputs:
+  profile:
+    type: string
+    value: "[parameters('profile')]"

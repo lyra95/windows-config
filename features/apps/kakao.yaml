@@ -1,7 +1,7 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
-  # 매번 재설치 여부를 물어봐서 별도 실행
+  # 설치 시 재설치 여부를 묻는 창이 나타날 수 있다.
   - name: kakaotalk
     type: Microsoft.WinGet/Package
     properties:

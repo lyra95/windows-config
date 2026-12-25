@@ -1,18 +1,6 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
-  - name: 1password
-    type: Microsoft.WinGet/Package
-    properties:
-      id: AgileBits.1Password
-      source: winget
-
-  - name: 1PasswordCli
-    type: Microsoft.WinGet/Package
-    properties:
-      id: AgileBits.1Password.CLI
-      source: winget
-
   - name: spotify
     type: Microsoft.WinGet/Package
     properties:
@@ -25,12 +13,6 @@ resources:
       id: SumatraPDF.SumatraPDF
       source: winget
 
-  - name: tailscale
-    type: Microsoft.WinGet/Package
-    properties:
-      id: Tailscale.Tailscale
-      source: winget
-
   - name: anki
     type: Microsoft.WinGet/Package
     properties:
@@ -41,4 +23,46 @@ resources:
     type: Microsoft.WinGet/Package
     properties:
       id: UderzoSoftware.SpaceSniffer
+      source: winget
+
+  - name: firefox
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Mozilla.Firefox
+      source: winget
+
+  - name: tailscale
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Tailscale.Tailscale
+      source: winget
+
+  - name: vscode
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Microsoft.VisualStudioCode
+      source: winget
+
+  - name: openssl
+    type: Microsoft.WinGet/Package
+    properties:
+      id: ShiningLight.OpenSSL.Dev
+      source: winget
+
+  - name: jq
+    type: Microsoft.WinGet/Package
+    properties:
+      id: jqlang.jq
+      source: winget
+
+  - name: yq
+    type: Microsoft.WinGet/Package
+    properties:
+      id: MikeFarah.yq
+      source: winget
+
+  - name: GnuMake
+    type: Microsoft.WinGet/Package
+    properties:
+      id: ezwinports.make
       source: winget

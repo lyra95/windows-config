@@ -8,3 +8,14 @@ resources:
         & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name DscModules -Mode Test
       setScript: |
         & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name DscModules -Mode Set
+
+  # 저장소의 PowerShell 포맷과 린트에 사용한다.
+  - name: PSScriptAnalyzer
+    type: Microsoft.PowerShell.PSResourceGet/PSResourceList
+    properties:
+      repositoryName: PSGallery
+      trustedRepository: true
+      resources:
+        - name: PSScriptAnalyzer
+          version: "*"
+          scope: CurrentUser
