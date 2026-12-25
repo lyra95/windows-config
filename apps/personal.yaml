@@ -13,12 +13,6 @@ resources:
       id: Valve.Steam
       source: winget
 
-  - name: parsec
-    type: Microsoft.WinGet/Package
-    properties:
-      id: Parsec.Parsec
-      source: winget
-
   - name: libreoffice
     type: Microsoft.WinGet/Package
     properties:
