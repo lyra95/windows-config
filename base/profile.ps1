@@ -196,6 +196,7 @@ function global:Search-Winget {
 
 Set-Alias -Name touch -Value Touch-File
 function Touch-File {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '', Justification = 'Unix touch 명령과 이름을 맞춘다.')]
     param([Parameter(Mandatory)][string]$Path)
 
     $file = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue

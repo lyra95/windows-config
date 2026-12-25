@@ -11,7 +11,7 @@ function Test-PowerShellSource {
     $settings = $analyzerSettings.Clone()
     # 셸 초기화와 자동완성은 CLI가 생성한 코드와 전역 변수를 사용한다.
     if ($Location -eq 'base/profile.ps1') {
-        $settings.ExcludeRules += @('PSAvoidGlobalVars', 'PSAvoidUsingInvokeExpression', 'PSUseApprovedVerbs', 'PSUseSingularNouns')
+        $settings.ExcludeRules += @('PSAvoidGlobalVars', 'PSAvoidUsingInvokeExpression', 'PSUseSingularNouns')
     }
 
     $inputParameters = if ($PSBoundParameters.ContainsKey('Code')) {
