@@ -10,20 +10,28 @@
 winget install --id Microsoft.VCRedist.2015+.x64 --exact --source winget --scope machine
 ```
 
-`bootstrap.yaml`은 PowerShell 7과 Microsoft DSC 안정판을 설치한다. DSC 설치 전에도 실행할 수 있도록 이 파일만 WinGet 구성 0.2를 사용한다. 두 프로그램이 이미 설치되어 있으면 건너뛴다.
+`bootstrap.yaml`은 PowerShell 7, Microsoft DSC 안정판, OpenDSC Resources를 설치한다. WinGet이 OpenDSC에 필요한 .NET 10 런타임도 설치한다. DSC 설치 전에도 실행할 수 있도록 이 파일만 WinGet 구성 0.2를 사용한다.
 
 ```powershell
 winget configure -f .\bootstrap.yaml
 ```
 
-Microsoft Store 사용이 제한된 PC에서는 `winget install --id Microsoft.PowerShell --exact --source winget`으로 PowerShell 7을 설치하고 [DSC 공식 릴리스](https://github.com/PowerShell/DSC/releases)에서 Windows용 MSIX 번들을 설치한다.
+기존 PC에 OpenDSC만 추가하려면 아래 두 번째 명령을 실행한다. Microsoft Store 사용이 제한된 PC에서는 두 명령을 실행하고 [DSC 공식 릴리스](https://github.com/PowerShell/DSC/releases)에서 Windows용 MSIX 번들을 설치한다.
 
-터미널을 다시 열고 PowerShell 7에서 확인한다. 검사 환경은 WinGet 1.30.320, DSC 3.3.0이다.
+```powershell
+winget install --id Microsoft.PowerShell --exact --source winget
+winget install --id OpenDsc.Resources --exact --source winget
+```
+
+터미널을 다시 열고 PowerShell 7에서 아래 리소스가 모두 표시되는지 확인한다. 기본 구성은 PSResourceGet의 `PSResourceList`로 PSFzf와 PSScriptAnalyzer를 현재 사용자에게 설치한다. 검사 환경은 WinGet 1.30.320, DSC 3.3.0, PowerShell 7.7.1(PSResourceGet 1.3.1), OpenDSC Resources 0.5.1이다.
 
 ```powershell
 pwsh --version
 dsc --version
 dsc resource list Microsoft.WinGet/Package
+dsc resource list Microsoft.PowerShell.PSResourceGet/PSResourceList
+dsc resource list OpenDsc.FileSystem/Directory
+dsc resource list OpenDsc.FileSystem/SymbolicLink
 ```
 
 ## 적용 순서
@@ -50,6 +58,12 @@ dsc config test -f .\work.yaml
 3. PATH와 프로필을 갱신하려면 터미널을 다시 연다. 검사 결과에서 `hadErrors`와 각 리소스의 `inDesiredState`를 함께 확인한다.
 
 `base/base.yaml`, `git/git.yaml`은 루트 구성에서 불러오는 파일이다. 스크립트는 `$env:DSC_CONFIG_ROOT`를 저장소 루트로 사용한다. 개별 패키지 설치 프로그램이 UAC 승인을 요청할 수 있다.
+
+## 심볼릭 링크
+
+`scripts/link.ps1`은 PowerShell 프로필과 Podman의 `docker.exe` 경로를 조회하고 같은 이름의 일반 파일을 `.backup-<GUID>` 접미사로 백업한다.
+
+OpenDSC가 `~/.gitconfig-common`, `~/.gitconfig-user`, `~/.config/my-ps-scripts/claude-completion.ps1`을 연결한다. 링크 위치에 일반 파일이나 폴더가 있으면 그대로 두고 오류를 반환한다. Claude 자동완성의 상위 폴더는 기본 구성에서 생성한다.
 
 ## Git 설정
 
@@ -87,14 +101,15 @@ PowerShell 모듈, 전역 npm 패키지와 기존 NVIDIA App을 업데이트한�
 
 ## 포맷과 검사
 
-저장소 루트에서 GNU Make를 실행한다. 기본 구성에 Make, yq(mikefarah), PSScriptAnalyzer가 포함된다.
+저장소 루트에서 GNU Make를 실행한다. 기본 구성에 GNU Make(`ezwinports.make`), yq(mikefarah), PSScriptAnalyzer가 포함된다.
+WinGet이 `make.exe`를 연결하므로 Make 설치 폴더를 PATH에 추가할 필요가 없다. 기존 PC에서는 `Get-Command make -All`로 우선순위를 확인한다. 기존 `GnuWin32.Make`와 해당 PATH 항목은 자동으로 제거하지 않는다.
 린트에는 uv의 `uvx`, 포맷에는 `treefmt`, `-CommandWithArgs`를 지원하는 PowerShell 7 및 Node.js와 npm이 필요하다.
 아래는 Go로 treefmt를 설치하고 빠진 도구를 준비하는 예시다.
 
 ```powershell
 go install github.com/numtide/treefmt/v2@v2.6.0
 winget install --id astral-sh.uv --exact --source winget
-Install-Module PSScriptAnalyzer -Scope CurrentUser
+Install-PSResource PSScriptAnalyzer -Scope CurrentUser -Repository PSGallery
 ```
 
 Go 실행 파일 설치 경로(기본값 `$HOME\go\bin`)와 `npx`가 PATH에 있어야 한다.

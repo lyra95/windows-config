@@ -28,7 +28,7 @@ function Invoke-UpdateStep {
     }
 }
 
-# PowerShell Gallery modules. Prefer the newer PSResourceGet command when present.
+# base/base.yaml의 PSResourceList로 설치한 PSFzf와 PSScriptAnalyzer도 함께 업데이트한다.
 if (Get-Command Update-PSResource -ErrorAction SilentlyContinue) {
     Invoke-UpdateStep 'PowerShell modules (PSResourceGet)' {
         Update-PSResource -WhatIf:$WhatIfPreference -ErrorAction Stop

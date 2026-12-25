@@ -1,64 +1,47 @@
-# 개발자 모드를 먼저 켜고 일반 사용자로 실행
+# 프로필과 Podman은 실행 시점에 경로를 조회하고 기존 일반 파일을 백업한다.
 param(
-    [ValidateSet('home', 'work')][string]$Identity,
-    [Parameter(Mandatory)][ValidateSet('Profile', 'Git', 'Identity', 'Claude', 'Docker')][string]$Name,
+    [Parameter(Mandatory)][ValidateSet('Profile', 'Docker')][string]$Name,
     [Parameter(Mandatory)][ValidateSet('Test', 'Set')][string]$Mode
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-switch ($Name) {
+$link = switch ($Name) {
     Profile {
-        $source = Join-Path $root 'base\profile.ps1'
-        $target = & "$PSHOME\pwsh.exe" -NoProfile -Command '$PROFILE.CurrentUserCurrentHost'
-        if ($LASTEXITCODE -ne 0 -or -not $target) {
+        $profilePath = & "$PSHOME\pwsh.exe" -NoProfile -Command '$PROFILE.CurrentUserCurrentHost'
+        if ($LASTEXITCODE -ne 0 -or -not $profilePath) {
             throw '프로필 경로를 확인하지 못했습니다.'
         }
-    }
-    Git {
-        $source = Join-Path $root 'git\.gitconfig'
-        $target = Join-Path $HOME '.gitconfig-common'
-    }
-    Identity {
-        if (-not $Identity) {
-            throw 'Git 사용자 정보를 선택하세요. home 또는 work'
-        }
-        $source = Join-Path $root "git\.$Identity.gitconfig"
-        $target = Join-Path $HOME '.gitconfig-user'
+        @{ path = $profilePath; target = "$root\base\profile.ps1" }
     }
     Docker {
-        $source = & "$root\dev\find-podman.ps1"
-        if (-not $source) {
-            if ($Mode -eq 'Test') {
-                return $false
-            }
-            throw 'podman.exe를 찾을 수 없습니다.'
-        }
-        $target = Join-Path $HOME '.local\bin\docker.exe'
-    }
-    Claude {
-        $source = Join-Path $root 'ai\claude-completion.ps1'
-        $target = Join-Path $HOME '.config\my-ps-scripts\claude-completion.ps1'
+        $podman = & "$root\dev\find-podman.ps1"
+        @{ path = "$HOME\.local\bin\docker.exe"; target = $podman }
     }
 }
 
-if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
-    throw "원본 파일을 찾을 수 없습니다. $source"
+$path = $link.path
+if (-not $link.target -or -not (Test-Path -LiteralPath $link.target -PathType Leaf)) {
+    if ($Mode -eq 'Test') {
+        return $false
+    }
+    throw "링크 원본을 찾을 수 없습니다. $path -> $($link.target)"
 }
-$item = Get-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue
-$linked = $null -ne $item -and $item.LinkType -eq 'SymbolicLink' -and $item.LinkTarget -eq $source
+
+$item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+$linked = $null -ne $item -and $item.LinkType -eq 'SymbolicLink' -and $item.LinkTarget -eq $link.target
 if ($Mode -eq 'Test') {
     return $linked
 }
 if ($linked) {
     return
 }
-$null = New-Item -ItemType Directory -Force -Path (Split-Path $target)
+
 if ($null -ne $item -and $item.LinkType -ne 'SymbolicLink') {
     if ($item.PSIsContainer) {
-        throw "파일 대신 폴더가 있습니다. $target"
+        throw "파일 대신 폴더가 있습니다. $path"
     }
-    Move-Item -LiteralPath $target -Destination "$target.backup-$([guid]::NewGuid())"
+    Move-Item -LiteralPath $path -Destination "$path.backup-$([guid]::NewGuid())"
 }
-$null = New-Item -ItemType SymbolicLink -Path $target -Target $source -Force
+$null = New-Item -ItemType SymbolicLink -Path $path -Target $link.target -Force

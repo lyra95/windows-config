@@ -38,9 +38,7 @@ resources:
       source: winget
 
   - name: ClaudeCompletion
-    type: Microsoft.DSC.Transitional/PowerShellScript
+    type: OpenDsc.FileSystem/SymbolicLink
     properties:
-      testScript: |
-        & "$env:DSC_CONFIG_ROOT\..\scripts\link.ps1" -Name Claude -Mode Test
-      setScript: |
-        & "$env:DSC_CONFIG_ROOT\..\scripts\link.ps1" -Name Claude -Mode Set
+      path: "[path(envvar('USERPROFILE'), '.config', 'my-ps-scripts', 'claude-completion.ps1')]"
+      target: "[path(envvar('DSC_CONFIG_ROOT'), 'claude-completion.ps1')]"

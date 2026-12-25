@@ -24,32 +24,25 @@ resources:
       id: GitHub.cli
       source: winget
 
-  - name: GitUser
-    type: Microsoft.DSC.Transitional/PowerShellScript
-    properties:
-      input: "[parameters('identity')]"
-      testScript: |
-        param($identity)
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Identity -Identity $identity -Mode Test
-      setScript: |
-        param($identity)
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Identity -Identity $identity -Mode Set
-
   - name: GitCommon
-    type: Microsoft.DSC.Transitional/PowerShellScript
+    type: OpenDsc.FileSystem/SymbolicLink
     properties:
-      testScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Git -Mode Test
-      setScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Git -Mode Set
+      path: "[path(envvar('USERPROFILE'), '.gitconfig-common')]"
+      target: "[path(envvar('DSC_CONFIG_ROOT'), 'git', '.gitconfig')]"
+
+  - name: GitUser
+    type: OpenDsc.FileSystem/SymbolicLink
+    properties:
+      path: "[path(envvar('USERPROFILE'), '.gitconfig-user')]"
+      target: "[path(envvar('DSC_CONFIG_ROOT'), 'git', concat('.', parameters('identity'), '.gitconfig'))]"
 
   # Git이 자동으로 기록하는 설정은 사용자 홈의 일반 파일에 보관
   - name: gitconfig
     type: Microsoft.DSC.Transitional/PowerShellScript
     dependsOn:
       - "[resourceId('Microsoft.WinGet/Package', 'git')]"
-      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'GitCommon')]"
-      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'GitUser')]"
+      - "[resourceId('OpenDsc.FileSystem/SymbolicLink', 'GitCommon')]"
+      - "[resourceId('OpenDsc.FileSystem/SymbolicLink', 'GitUser')]"
     properties:
       testScript: |
         & "$env:DSC_CONFIG_ROOT\git\local-config.ps1" -Mode Test
