@@ -66,9 +66,9 @@ function Test-DscDocument {
         $dependencies[$id] = @($resource['dependsOn'] | Where-Object { $_ })
 
         # PowerShell 클래스 리소스는 속성 스키마가 없어 어댑터가 실행 시 검사한다.
-        if ($resource.type -eq 'Microsoft.VisualStudio.DSC/VSComponents' -and
-            $resource['directives']?['requireAdapter'] -eq 'Microsoft.Adapter/PowerShell') {
-            Write-Verbose "$id 속성은 관리자 PowerShell에서 dsc config test로 검사"
+        if ($resource.type -in 'Microsoft.VisualStudio.DSC/VSComponents', 'lyra95/NpmGlobalPackage' -and
+            $resource['directives']?['requireAdapter'] -in $null, 'Microsoft.Adapter/PowerShell') {
+            Write-Verbose "$id 속성은 dsc config test로 검사"
             continue
         }
 
@@ -113,7 +113,7 @@ function Test-DscDocument {
     }
 }
 
-$files = git -c core.quotePath=false ls-files --cached --others --exclude-standard -- '*.yaml' '*.yml' '*.ps1' '*.psd1'
+$files = git -c core.quotePath=false ls-files --cached --others --exclude-standard -- '*.yaml' '*.yml' '*.ps1' '*.psd1' '*.psm1'
 if ($LASTEXITCODE -ne 0) {
     throw 'Git 파일 목록 조회 실패'
 }
@@ -126,7 +126,7 @@ $scriptCount = 0
 
 if ($Mode -eq 'Lint') {
     $analyzerSettings = Import-PowerShellDataFile ./PSScriptAnalyzerSettings.psd1
-    foreach ($file in ($files -match '\.psd?1$')) {
+    foreach ($file in ($files -match '\.ps[dm]?1$')) {
         foreach ($issue in (Test-PowerShellSource -Location $file)) {
             $issues.Add($issue)
         }

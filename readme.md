@@ -78,7 +78,7 @@ DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로�
 | 경로                          | 권한   | 참고                                                                                      |
 | ----------------------------- | ------ | ----------------------------------------------------------------------------------------- |
 | `apps/store.yaml`             | 일반   | 카카오톡 재설치 확인 창 때문에 분리                                                       |
-| `ai/ai.yaml`                  | 일반   | uv, Codex, Claude, Carapace. Node.js와 npm 필요                                           |
+| `ai/ai.yaml`                  | 일반   | uv, Codex, Claude, Carapace. 기본 구성 적용 후 Node.js와 npm 필요                         |
 | `ai/comfy.yaml`               | 일반   | ComfyUI                                                                                   |
 | `dev/k8s.yaml`                | 일반   | kubectl, Helm, Kustomize                                                                  |
 | `dev/rust-system.yaml`        | 관리자 | VS 2022 Build Tools, C++ 도구와 Windows SDK 설치. 업데이트는 Visual Studio Installer 사용 |
@@ -100,6 +100,12 @@ Visual Studio 2022 Build Tools 릴리스 채널에 C++ 워크로드, x86/x64 MSV
 dsc config set -f .\dev\rust-system.yaml
 make test CONFIG=dev/rust-system.yaml
 ```
+
+## npm 전역 패키지
+
+`ai/ai.yaml`을 처음 실행하기 전에 `system.yaml`로 개발자 모드를 켜고 일반 PowerShell에서 `personal.yaml` 또는 `work.yaml`을 적용한다. 두 진입점이 공통으로 불러오는 `base/base.yaml`이 `resources/lyra95`를 PowerShell 7의 사용자 모듈 폴더에 심볼릭 링크로 연결한다. 같은 이름의 다른 모듈이나 링크는 덮어쓰지 않는다.
+
+`lyra95/NpmGlobalPackage`는 `name`으로 전역 설치 여부를 확인한다. 버전 갱신은 `make update-npm`에서 처리한다.
 
 ## Claude 자동완성
 
@@ -149,7 +155,7 @@ YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 
 `make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.
 `bootstrap.yaml`은 `winget configure validate`로 검사하고 나머지는 설치된 DSC와 리소스의 스키마로 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
-`VSComponents`는 PowerShell 어댑터가 속성 스키마를 제공하지 않아 문서 구조와 의존성만 정적으로 검사한다. 속성과 설치 상태는 관리자 PowerShell에서 위의 Rust 빌드 도구 검사로 확인한다.
+PowerShell 어댑터는 속성 스키마를 제공하지 않아 `VSComponents`와 `lyra95/NpmGlobalPackage`는 문서 구조와 의존성만 정적으로 검사한다. 속성과 설치 상태는 각각 관리자 PowerShell에서 `make test CONFIG=dev/rust-system.yaml`, 일반 PowerShell에서 `make test CONFIG=ai/ai.yaml`로 확인한다.
 `make test`는 실제로 `dsc config test`를 실행하며 오류가 있거나 목표 상태와 다른 리소스가 있으면 실패한다.
 
 ## 메모

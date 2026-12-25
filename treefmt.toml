@@ -6,7 +6,7 @@ options = [
   "-File",
   "scripts/format-powershell.ps1",
 ]
-includes = ["*.ps1", "*.psd1"]
+includes = ["*.ps1", "*.psd1", "*.psm1"]
 
 [formatter.prettier]
 command = "npx.cmd"
