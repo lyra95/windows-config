@@ -38,7 +38,7 @@ Run `games/maplestory.yaml` as the normal user. Only `games/locale.yaml` needs e
 - Preserve the targets managed by `scripts/link.ps1` in `base/`, `git/` and `ai/`. Pass the Git identity explicitly from `personal.yaml` (home) or `work.yaml` (work). Regenerate `ai/claude-completion.ps1` from `claude -h` when flags change and record the version.
 - Check helpers under `Set-StrictMode -Version Latest`. Registry entries may lack properties such as DisplayName.
 - Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.
-- After editing the profile, run `make format` (PSScriptAnalyzer; GNU Make at `C:\Program Files (x86)\GnuWin32\bin`), then `Reload` in the live session.
+- Run `make fmt` for treefmt and `make check` for static checks (`make lint` and `make validate`). After editing the profile, run `Reload` in the live PowerShell session. Use `make test CONFIG=personal.yaml` or the appropriate entry point for machine state checks. A mismatch returns a nonzero exit code.
 - When changing non-WinGet installers, update `scripts/update-non-winget.ps1` in the same change if reliable automation exists; otherwise document the update path beside the resource or in the updater. Do not add speculative package managers or WinGet apps to this updater.
 
 ## Non-WinGet updates

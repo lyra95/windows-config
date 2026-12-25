@@ -1,0 +1,40 @@
+# Windows 경로의 구분자도 일치하도록 제외 패턴에 ? 사용
+[formatter.powershell]
+command = "pwsh"
+options = [
+  "-NoProfile",
+  "-NonInteractive",
+  "-File",
+  "scripts/format-powershell.ps1",
+]
+includes = ["*.ps1", "*.psd1"]
+excludes = ["ai?claude-completion.ps1"]
+
+[formatter.prettier]
+command = "npx.cmd"
+options = [
+  "--yes",
+  "--prefer-offline",
+  "prettier@3.10.3",
+  "--write",
+  "--end-of-line",
+  "auto",
+  "--embedded-language-formatting",
+  "off",
+]
+includes = ["*.yaml", "*.yml", "*.md"]
+
+[formatter.taplo]
+# npm Taplo가 Windows 상대 경로를 건너뛰므로 슬래시를 쓰는 절대 경로로 전달
+command = "pwsh"
+options = [
+  "-NoProfile",
+  "-NonInteractive",
+  "-CommandWithArgs",
+  '''
+[string[]]$files = (Resolve-Path -LiteralPath $args -ErrorAction Stop).ProviderPath -replace '\\', '/'
+npx.cmd --yes --prefer-offline '@taplo/cli@0.7.0' format @files
+exit $LASTEXITCODE
+''',
+]
+includes = ["*.toml"]

@@ -46,7 +46,7 @@ function Get-LatestNvidiaInstaller {
     # 공식 페이지의 아키텍처별 다운로드 링크를 사용하고, 임의의 호스트/경로는 허용하지 않음.
     $page = Invoke-WebRequest -Uri 'https://www.nvidia.com/en-us/software/nvidia-app/' -UseBasicParsing -TimeoutSec 60
     $pattern = '^https://us\.download\.nvidia\.com/nvapp/client/(?<version>\d+(?:\.\d+){3})/' +
-        $architecture + '/NVIDIA_app_v\k<version>_' + $architecture + '\.exe$'
+    $architecture + '/NVIDIA_app_v\k<version>_' + $architecture + '\.exe$'
     $installers = foreach ($link in $page.Links) {
         if ($link.href -match $pattern) {
             [NvidiaInstaller]::new($link.href, $Matches.version)

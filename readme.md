@@ -50,20 +50,20 @@ DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로�
 
 필요한 항목만 `dsc config set -f .\경로`로 실행한다. 상태 확인은 `set` 대신 `test`를 사용한다.
 
-| 경로 | 권한 | 참고 |
-| --- | --- | --- |
-| `apps/store.yaml` | 일반 | 카카오톡 재설치 확인 창 때문에 분리 |
-| `ai/ai.yaml` | 일반 | uv, Codex, Claude. Node.js와 npm 필요 |
-| `ai/comfy.yaml` | 일반 | ComfyUI |
-| `dev/k8s.yaml` | 일반 | kubectl, Helm, Kustomize |
-| `dev/rust-system.yaml` | 관리자 | VS 2022 Build Tools, C++ 도구와 Windows SDK 설치. 업데이트는 Visual Studio Installer 사용 |
-| `dev/rust.yaml` | 일반 | 빌드 도구 설치 후 Rustup 설치 |
-| `virtualization/wsl.yaml` | 관리자 | WSL 및 가상 머신 플랫폼. 필요시 재부팅 |
-| `dev/podman.yaml` | 일반 | WSL 준비 후 Desktop, CLI와 docker.exe 링크 설정 |
-| `virtualization/hyper-v.yaml` | 관리자 | 지원 에디션 및 펌웨어 가상화 필요. 적용 후 수동 재부팅 |
-| `nvidia/nvidia.yaml` | 일반 | 호환 GPU에서 NVIDIA App 설치 |
-| `games/maplestory.yaml` | 일반 | 넥슨 플러그 |
-| `games/locale.yaml` | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅 |
+| 경로                          | 권한   | 참고                                                                                      |
+| ----------------------------- | ------ | ----------------------------------------------------------------------------------------- |
+| `apps/store.yaml`             | 일반   | 카카오톡 재설치 확인 창 때문에 분리                                                       |
+| `ai/ai.yaml`                  | 일반   | uv, Codex, Claude. Node.js와 npm 필요                                                     |
+| `ai/comfy.yaml`               | 일반   | ComfyUI                                                                                   |
+| `dev/k8s.yaml`                | 일반   | kubectl, Helm, Kustomize                                                                  |
+| `dev/rust-system.yaml`        | 관리자 | VS 2022 Build Tools, C++ 도구와 Windows SDK 설치. 업데이트는 Visual Studio Installer 사용 |
+| `dev/rust.yaml`               | 일반   | 빌드 도구 설치 후 Rustup 설치                                                             |
+| `virtualization/wsl.yaml`     | 관리자 | WSL 및 가상 머신 플랫폼. 필요시 재부팅                                                    |
+| `dev/podman.yaml`             | 일반   | WSL 준비 후 Desktop, CLI와 docker.exe 링크 설정                                           |
+| `virtualization/hyper-v.yaml` | 관리자 | 지원 에디션 및 펌웨어 가상화 필요. 적용 후 수동 재부팅                                    |
+| `nvidia/nvidia.yaml`          | 일반   | 호환 GPU에서 NVIDIA App 설치                                                              |
+| `games/maplestory.yaml`       | 일반   | 넥슨 플러그                                                                               |
+| `games/locale.yaml`           | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅                                  |
 
 ## 업데이트
 
@@ -73,6 +73,39 @@ pwsh -File .\scripts\update-non-winget.ps1
 ```
 
 PowerShell 모듈, 전역 npm 패키지와 기존 NVIDIA App을 업데이트한다. Podman CLI는 Desktop에서 업데이트한다.
+
+## 포맷과 검사
+
+저장소 루트에서 GNU Make를 실행한다. 기본 구성에 Make, yq(mikefarah), PSScriptAnalyzer가 포함된다.
+린트에는 uv의 `uvx`, 포맷에는 `treefmt`, `-CommandWithArgs`를 지원하는 PowerShell 7 및 Node.js와 npm이 필요하다.
+아래는 Go로 treefmt를 설치하고 빠진 도구를 준비하는 예시다.
+
+```powershell
+go install github.com/numtide/treefmt/v2@v2.6.0
+winget install --id astral-sh.uv --exact --source winget
+Install-Module PSScriptAnalyzer -Scope CurrentUser
+```
+
+Go 실행 파일 설치 경로(기본값 `$HOME\go\bin`)와 `npx`가 PATH에 있어야 한다.
+Prettier와 Taplo는 `npx`, yamllint는 `uvx`로 실행한다. 처음 실행할 때는 패키지를 내려받기 위해 네트워크 연결이 필요하다.
+
+```powershell
+make                              # make check와 동일. lint와 validate 실행
+make fmt                          # treefmt로 파일 수정
+make lint                         # YAML 문법과 PowerShell 정적 분석
+make validate                     # DSC 문서와 리소스 속성, Include 경로, dependsOn 검사
+make test                         # 현재 PC와 personal.yaml 비교
+make test CONFIG=work.yaml         # 회사 PC
+make test CONFIG=system.yaml       # 관리자 PowerShell
+treefmt .\base\profile.ps1         # 파일 하나만 포맷
+```
+
+PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋, YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
+자동 생성된 `ai/claude-completion.ps1`은 포맷과 PowerShell 린트에서 제외한다.
+
+`make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.
+검증에는 설치된 DSC와 리소스의 스키마를 사용한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
+`make test`는 실제로 `dsc config test`를 실행하며 오류가 있거나 목표 상태와 다른 리소스가 있으면 실패한다.
 
 ## 메모
 
