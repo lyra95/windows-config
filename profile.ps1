@@ -15,6 +15,19 @@ Set-PSReadLineKeyHandler -Chord 'Ctrl+r' -ScriptBlock {
     Invoke-FzfPsReadlineHandlerHistory
 }
 
+# interactive 환경에서 winget search만 단독으로 실행하면 fzf로 검색
+Set-PSReadLineOption -CommandValidationHandler {
+    param($commandAst)
+
+    $extent = $commandAst.Extent
+    $line = $extent.StartScriptPosition.GetFullScript()
+    if ($line -match '^\s*winget[ \t]+search\s*$') {
+        [Microsoft.PowerShell.PSConsoleReadLine]::Replace($extent.StartOffset, $extent.Text.Length, 'Search-Winget')
+    }
+}
+# 기본값인 AcceptLine은 CommandValidationHandler를 호출하지 않아 winget search 치환을 위해 변경
+Set-PSReadLineKeyHandler -Chord Enter -Function ValidateAndAcceptLine
+
 # mac-like open command
 Set-Alias -Name open -Value Invoke-Item
 
