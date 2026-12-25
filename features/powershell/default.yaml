@@ -28,10 +28,16 @@ resources:
           version: "*"
           scope: CurrentUser
 
-  - name: PowerShellProfile
-    type: Microsoft.DSC.Transitional/PowerShellScript
+  - name: ProfileDestination
+    type: lyra95.FileSystem/LinkDestination
     properties:
-      testScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Profile -Mode Test
-      setScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Profile -Mode Set
+      path: $PROFILE.CurrentUserCurrentHost
+      target: "[path(envvar('DSC_CONFIG_ROOT'), 'features', 'powershell', 'profile.ps1')]"
+
+  - name: PowerShellProfile
+    type: OpenDsc.FileSystem/SymbolicLink
+    dependsOn:
+      - "[resourceId('lyra95.FileSystem/LinkDestination', 'ProfileDestination')]"
+    properties:
+      path: "[reference(resourceId('lyra95.FileSystem/LinkDestination', 'ProfileDestination')).ResolvedPath]"
+      target: "[reference(resourceId('lyra95.FileSystem/LinkDestination', 'ProfileDestination')).Target]"

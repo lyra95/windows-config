@@ -71,9 +71,11 @@ function Test-DscDocument {
     $document = $Json | ConvertFrom-Json -AsHashtable
     $resolvedProperties = @{}
     if ($document['parameters'] -or $document['variables']) {
-        # 진입점의 매개변수와 변수를 실제 타입으로 검사한다. envvar()는 실행 시에만 평가할 수 있다.
+        # 진입점의 매개변수와 변수를 실제 타입으로 검사한다. envvar()와 reference()는 실행 시에만 평가할 수 있다.
         $resolved = dsc config resolve -f $Path -o json `
             --preserve-properties lyra95.Environment/UserPathEntry `
+            --preserve-properties lyra95.FileSystem/LinkDestination `
+            --preserve-properties OpenDsc.FileSystem/SymbolicLink `
             --preserve-properties OpenDsc.FileSystem/Directory | ConvertFrom-Json -AsHashtable
         if ($LASTEXITCODE -ne 0) {
             throw "DSC 진입점 해석 실패 ($Path)"

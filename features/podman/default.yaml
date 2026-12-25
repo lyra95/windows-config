@@ -28,12 +28,22 @@ resources:
         # 0 = 성공, 3010 = 성공(재부팅 필요)
         if ($installerProcess.ExitCode -notin 0, 3010) { throw "Podman CLI 설치 실패 (exit $($installerProcess.ExitCode)). 로그: $logPath" }
 
-  - name: DockerSymlink
-    type: Microsoft.DSC.Transitional/PowerShellScript
+  - name: DockerDestination
+    type: lyra95.FileSystem/LinkDestination
     dependsOn:
       - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'PodmanCli')]"
     properties:
-      testScript: |
-        & "$env:DSC_CONFIG_ROOT\..\..\scripts\link.ps1" -Name Docker -Mode Test
-      setScript: |
-        & "$env:DSC_CONFIG_ROOT\..\..\scripts\link.ps1" -Name Docker -Mode Set
+      path: "[path(envvar('USERPROFILE'), '.local', 'bin', 'docker.exe')]"
+      # 설치 직후에는 현재 프로세스의 PATH에 Podman이 없을 수 있다.
+      target: >-
+        [coalesce(tryWhich('podman.exe'),
+        tryWhich(path(envvar('LOCALAPPDATA'), 'Programs', 'Podman', 'podman.exe')),
+        path(envvar('ProgramFiles'), 'RedHat', 'Podman', 'podman.exe'))]
+
+  - name: DockerSymlink
+    type: OpenDsc.FileSystem/SymbolicLink
+    dependsOn:
+      - "[resourceId('lyra95.FileSystem/LinkDestination', 'DockerDestination')]"
+    properties:
+      path: "[reference(resourceId('lyra95.FileSystem/LinkDestination', 'DockerDestination')).ResolvedPath]"
+      target: "[reference(resourceId('lyra95.FileSystem/LinkDestination', 'DockerDestination')).Target]"

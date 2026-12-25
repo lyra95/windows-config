@@ -56,7 +56,7 @@ dsc config set -f .\bootstrap\system.yaml
 dsc config test -f .\bootstrap\system.yaml
 ```
 
-2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 진입점 모두 Codex를 사용하므로 먼저 `node --version`과 `npm.cmd --version`이 동작하는지 확인한다. 두 구성 모두 `bootstrap/dsc.yaml`에서 lyra95 모듈들을 등록한 다음 `features/environment/default.yaml`에서 `lyra95.Environment/UserPathEntry`로 사용자 PATH에 `~/.local/bin`을 추가한다. 기존 경로는 순서와 표기를 유지한다. 이어 `features/powershell/default.yaml`에서 Starship, fzf, PSFzf를 설치하고 개인 스크립트 폴더를 만든 뒤 PowerShell 프로필을 연결한다.
+2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 진입점 모두 Codex를 사용하므로 먼저 `node --version`과 `npm.cmd --version`이 동작하는지 확인한다. 두 구성 모두 `features/environment/default.yaml`에서 `lyra95.Environment/UserPathEntry`로 사용자 PATH에 `~/.local/bin`을 추가한다. 기존 경로는 순서와 표기를 유지한다. 이어 `features/powershell/default.yaml`에서 Starship, fzf, PSFzf를 설치하고 개인 스크립트 폴더를 만든 뒤 PowerShell 프로필을 연결한다.
 
 ```powershell
 # 직접 dsc를 실행하는 세션에서 설정한다. make는 이 경로를 자동으로 추가한다.
@@ -74,6 +74,8 @@ dsc config test -f .\work.yaml
 
 3. PATH와 프로필을 갱신하려면 터미널을 다시 연다. 검사 결과에서 `hadErrors`와 각 리소스의 `inDesiredState`를 함께 확인한다.
 
+DSC는 `DSC_RESOURCE_PATH`에서 `*.dsc.adaptedResource.json`을 찾아 매니페스트의 상대 경로로 `resources/lyra95.*` 모듈을 로드한다. 사용자 모듈 폴더에 링크를 만들거나 `PSModulePath`를 수정할 필요가 없다.
+
 `bootstrap/dsc.yaml`, `features/environment/default.yaml`, `features/powershell/default.yaml`은 루트 구성에서 불러오는 파일이다. 스크립트는 `$env:DSC_CONFIG_ROOT`를 저장소 루트로 사용한다. 개별 패키지 설치 프로그램이 UAC 승인을 요청할 수 있다.
 
 ## 개인·회사 프로필
@@ -89,7 +91,7 @@ dsc config test -f .\work.yaml
 
 ## 심볼릭 링크
 
-`scripts/link.ps1`은 PowerShell 프로필과 Podman의 `docker.exe` 경로를 조회하고 같은 이름의 일반 파일을 `.backup-<GUID>` 접미사로 백업한다.
+`lyra95.FileSystem/LinkDestination`은 링크 원본을 확인하고 기존 일반 파일을 `.backup-<GUID>` 접미사로 백업한다. `path`에 `$PROFILE.CurrentUserCurrentHost`를 지정하면 PowerShell 콘솔의 실제 프로필 경로를 조회한다. Podman은 PATH와 기본 설치 경로에서 찾는다. `OpenDsc.FileSystem/SymbolicLink`가 확인된 경로로 링크를 만든다.
 
 OpenDSC가 `~/.common.gitconfig`과 프로필별 파일(`~/.home.gitconfig` 또는 `~/.work.gitconfig`)를 연결한다. 링크 위치에 일반 파일이나 폴더가 있으면 그대로 두고 오류를 반환한다.
 
@@ -133,8 +135,6 @@ make test CONFIG=features/rust/system.yaml
 `lyra95/AI`는 uv, Codex, Claude Code, Carapace를 항상 설치한다. `enableComfy`는 개인 구성에서만 켠다. 기본값은 `false`이며 이미 설치된 ComfyUI는 그대로 둔다.
 
 ## npm 전역 패키지
-
-최초 설정 시 `bootstrap/system.yaml`로 개발자 모드를 켜고 일반 PowerShell에서 `personal.yaml` 또는 `work.yaml`을 적용한다. 두 진입점이 기본 사용자 환경을 구성하기 전에 자동으로 불러오는 `bootstrap/dsc.yaml`이 `resources/lyra95.*` 디렉터리를 각각 PowerShell 7의 사용자 모듈 폴더에 심볼릭 링크로 연결한다. 같은 이름의 다른 모듈이나 링크는 덮어쓰지 않는다.
 
 `lyra95.Npm/NpmGlobalPackage`는 `name`으로 전역 설치 여부를 확인한다. 버전 갱신은 `make update-npm`에서 처리한다.
 
