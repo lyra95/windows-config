@@ -19,9 +19,13 @@ function Get-DscMismatch {
 }
 
 $output = dsc config test -f $Path -o json
-if ($LASTEXITCODE -ne 0) { throw "DSC 검사 실패 ($Path, exit $LASTEXITCODE)" }
+if ($LASTEXITCODE -ne 0) {
+    throw "DSC 검사 실패 ($Path, exit $LASTEXITCODE)"
+}
 $report = $output | ConvertFrom-Json
-if ($report.hadErrors) { throw "DSC 리소스 검사 오류 ($Path)" }
+if ($report.hadErrors) {
+    throw "DSC 리소스 검사 오류 ($Path)"
+}
 
 $mismatches = @(Get-DscMismatch -Resources $report.results)
 if ($mismatches.Count) {

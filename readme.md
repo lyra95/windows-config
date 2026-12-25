@@ -100,7 +100,8 @@ make test CONFIG=system.yaml       # 관리자 PowerShell
 treefmt .\base\profile.ps1         # 파일 하나만 포맷
 ```
 
-PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋, YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
+PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋에서 한 줄 블록 예외를 끄고 후행 공백을 정리한다.
+YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 자동 생성된 `ai/claude-completion.ps1`은 포맷과 PowerShell 린트에서 제외한다.
 
 `make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.

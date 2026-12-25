@@ -7,8 +7,12 @@ param(
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $entries = ([string]$userPath).Split([IO.Path]::PathSeparator, [StringSplitOptions]::TrimEntries)
 $registered = $entries -contains $Directory
-if ($Mode -eq 'Test') { return $registered }
-if ($registered) { return }
+if ($Mode -eq 'Test') {
+    return $registered
+}
+if ($registered) {
+    return
+}
 
 $newPath = (@($userPath, $Directory) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
 [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')

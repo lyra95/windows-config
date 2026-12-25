@@ -14,7 +14,9 @@ function Invoke-UpdateStep {
         [Parameter(Mandatory)] [scriptblock] $Action
     )
 
-    if (-not $PSCmdlet.ShouldProcess($Name, 'Update')) { return }
+    if (-not $PSCmdlet.ShouldProcess($Name, 'Update')) {
+        return
+    }
 
     Write-Host "`n==> $Name" -ForegroundColor Cyan
     try {
@@ -45,7 +47,9 @@ else {
 if (Get-Command npm -ErrorAction SilentlyContinue) {
     Invoke-UpdateStep 'Global npm packages' {
         npm update --global
-        if ($LASTEXITCODE -ne 0) { throw "npm 업데이트 실패 (exit $LASTEXITCODE)" }
+        if ($LASTEXITCODE -ne 0) {
+            throw "npm 업데이트 실패 (exit $LASTEXITCODE)"
+        }
     }
 }
 

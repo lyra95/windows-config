@@ -71,7 +71,7 @@ if (Get-Command codex -ErrorAction SilentlyContinue) {
 Set-Alias -Name docker -Value podman
 Register-ArgumentCompleter -CommandName 'podman', 'docker' -ScriptBlock {
     param($wordToComplete, $commandAst, $cursorPosition)
-    
+
     if (-not $global:__podmanCompleterBlock) {
         Invoke-ExpressionGlobal (podman completion powershell | Out-String)
     }
@@ -84,7 +84,7 @@ if (Get-Command kubectl -ErrorAction SilentlyContinue) {
     Set-Alias -Name k -Value kubectl
     Register-ArgumentCompleter -CommandName 'kubectl', 'k' -ScriptBlock {
         param($wordToComplete, $commandAst, $cursorPosition)
-      
+
         if (-not $global:__kubectlCompleterBlock) {
             Invoke-ExpressionGlobal (kubectl completion powershell | Out-String)
         }
@@ -94,14 +94,23 @@ if (Get-Command kubectl -ErrorAction SilentlyContinue) {
 }
 
 function global:Set-Writable($Path) {
-    $file = if ($Path -is [IO.FileInfo]) { $Path } else { Get-Item -LiteralPath $Path -ErrorAction Stop }
-    if ($file.IsReadOnly) { $file.IsReadOnly = $false }
+    $file = if ($Path -is [IO.FileInfo]) {
+        $Path
+    }
+    else {
+        Get-Item -LiteralPath $Path -ErrorAction Stop
+    }
+    if ($file.IsReadOnly) {
+        $file.IsReadOnly = $false
+    }
 }
 
 # 파일 내용은 다시 인코딩하지 않고 UTF-8 BOM만 변경
 function global:Test-Utf8Preamble([byte[]]$Content) {
     $preamble = [Text.Encoding]::UTF8.GetPreamble()
-    if ($Content.Length -lt $preamble.Length) { return $false }
+    if ($Content.Length -lt $preamble.Length) {
+        return $false
+    }
     return [Linq.Enumerable]::SequenceEqual($preamble, [byte[]]$Content[0..($preamble.Length - 1)])
 }
 
@@ -161,15 +170,19 @@ function global:ConvertFrom-CRLF($Path) {
 
 function global:Reload {
     . $PROFILE
-    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User") 
+    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
 }
 
 function global:Search-Winget {
     $selectedPackage = & { $ErrorActionPreference = 'SilentlyContinue'; winget search "" | Select-Object -Skip 5 | fzf }
-    if (-not $selectedPackage) { return }
+    if (-not $selectedPackage) {
+        return
+    }
     $columns = $selectedPackage.Trim() -split '\s\s+'
     $packageId = $columns[1]
-    if (-not $packageId) { return }
+    if (-not $packageId) {
+        return
+    }
     $answer = Read-Host "Install $packageId? (y/n)"
     if ($answer -eq "y") {
         winget install "$packageId"

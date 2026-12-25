@@ -6,13 +6,43 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-Import-Module PSScriptAnalyzer
+$analyzer = Import-Module PSScriptAnalyzer -PassThru
+$settings = Import-PowerShellDataFile (Join-Path $analyzer.ModuleBase 'Settings/CodeFormattingStroustrup.psd1')
+$settings.Rules.PSPlaceOpenBrace.IgnoreOneLineBlock = $false
+$settings.Rules.PSPlaceCloseBrace.IgnoreOneLineBlock = $false
+
+function Format-PowerShellWhitespace {
+    param([string]$Code)
+
+    # 문자열 내부의 줄바꿈은 건드리지 않고 구문상의 줄바꿈 앞 공백만 제거
+    $tokens = $parseErrors = $null
+    $null = [Management.Automation.Language.Parser]::ParseInput($Code, [ref]$tokens, [ref]$parseErrors)
+    if ($parseErrors) {
+        throw $parseErrors[0].Message
+    }
+
+    $result = [Text.StringBuilder]::new($Code)
+    foreach ($token in $tokens | Where-Object Kind -EQ NewLine | Sort-Object { $_.Extent.StartOffset } -Descending) {
+        $end = $token.Extent.StartOffset
+        $start = $end
+        while ($start -gt 0 -and $Code[$start - 1] -in ' ', "`t") {
+            $start--
+        }
+        if ($start -lt $end -and ($start -eq 0 -or $Code[$start - 1] -ne '`')) {
+            $null = $result.Remove($start, $end - $start)
+        }
+    }
+    return $result.ToString().TrimEnd(' ', "`t")
+}
 
 foreach ($file in $Path) {
     $source = [IO.File]::ReadAllText($file)
-    if ([string]::IsNullOrWhiteSpace($source)) { continue }
+    if ([string]::IsNullOrWhiteSpace($source)) {
+        continue
+    }
 
-    $formatted = Invoke-Formatter -ScriptDefinition $source -Settings CodeFormattingStroustrup
+    $formatted = Invoke-Formatter -ScriptDefinition $source -Settings $settings
+    $formatted = Format-PowerShellWhitespace -Code $formatted
     if ($source -cne $formatted) {
         [IO.File]::WriteAllText($file, $formatted)
     }

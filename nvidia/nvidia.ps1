@@ -66,8 +66,12 @@ if ($Mode -eq 'Get') {
 $latestInstaller = Get-LatestNvidiaInstaller
 $installedVersion = Get-InstalledNvidiaVersion
 $upToDate = $null -ne $installedVersion -and $installedVersion -ge $latestInstaller.Version
-if ($Mode -eq 'Test') { return $upToDate }
-if ($upToDate) { return }
+if ($Mode -eq 'Test') {
+    return $upToDate
+}
+if ($upToDate) {
+    return
+}
 
 $installerPath = Join-Path ([IO.Path]::GetTempPath()) ("NVIDIA_app_$([guid]::NewGuid()).exe")
 try {
@@ -86,7 +90,9 @@ try {
     if ($null -eq $installedVersion -or $installedVersion -lt $latestInstaller.Version) {
         throw "NVIDIA App 설치 후 버전을 확인할 수 없습니다. 필요한 버전: $($latestInstaller.Version)"
     }
-    if ($process.ExitCode -eq 3010) { Write-Warning 'NVIDIA App 설치를 완료하려면 재부팅이 필요합니다.' }
+    if ($process.ExitCode -eq 3010) {
+        Write-Warning 'NVIDIA App 설치를 완료하려면 재부팅이 필요합니다.'
+    }
 }
 finally {
     if (Test-Path -LiteralPath $installerPath) {
