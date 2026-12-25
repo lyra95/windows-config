@@ -47,6 +47,10 @@ function Get-DscSchema {
         if ($LASTEXITCODE -ne 0 -or -not $schema) {
             throw "DSC 스키마 조회 실패 ($Type)"
         }
+        # 어댑터용 매니페스트의 속성 스키마는 embedded 아래에 있다.
+        if ($Type -like 'lyra95.*/*') {
+            $schema = ($schema | ConvertFrom-Json -AsHashtable).embedded | ConvertTo-Json -Depth 100 -Compress
+        }
         $schemas[$Type] = $schema -join [Environment]::NewLine
     }
     return $schemas[$Type]
@@ -86,8 +90,8 @@ function Test-DscDocument {
         }
         $dependencies[$id] = @($resource['dependsOn'] | Where-Object { $_ })
 
-        # PowerShell 클래스 리소스는 속성 스키마가 없어 어댑터가 실행 시 검사한다.
-        if ($resource.type -in 'Microsoft.VisualStudio.DSC/VSComponents', 'lyra95.Npm/NpmGlobalPackage', 'lyra95.Environment/UserPathEntry' -and
+        # VSComponents는 속성 스키마가 없어 어댑터가 실행 시 검사한다.
+        if ($resource.type -eq 'Microsoft.VisualStudio.DSC/VSComponents' -and
             $resource['directives']?['requireAdapter'] -in $null, 'Microsoft.Adapter/PowerShell') {
             Write-Verbose "$id 속성은 dsc config test로 검사"
             continue

@@ -60,7 +60,7 @@ dsc config test -f .\bootstrap\system.yaml
 
 ```powershell
 # 직접 dsc를 실행하는 세션에서 설정한다. make는 이 경로를 자동으로 추가한다.
-$dirs = Get-ChildItem features/*/*.dsc.configResource.yaml | Select-Object -ExpandProperty DirectoryName -Unique
+$dirs = Get-ChildItem features/*/*.dsc.configResource.yaml, resources/*/*.dsc.adaptedResource.json | Select-Object -ExpandProperty DirectoryName -Unique
 $env:DSC_RESOURCE_PATH = (@($dirs) + @($env:DSC_RESOURCE_PATH) | Where-Object { $_ }) -join ';'
 
 # 개인 PC
@@ -95,13 +95,16 @@ dsc config -p '{"parameters":{"installKaKao":true}}' set -f .\personal.yaml
 
 `scripts/link.ps1`은 PowerShell 프로필과 Podman의 `docker.exe` 경로를 조회하고 같은 이름의 일반 파일을 `.backup-<GUID>` 접미사로 백업한다.
 
-OpenDSC가 `~/.gitconfig-common`과 `~/.gitconfig-user`를 연결한다. 링크 위치에 일반 파일이나 폴더가 있으면 그대로 두고 오류를 반환한다.
+OpenDSC가 `~/.common.gitconfig`과 프로필별 파일(`~/.home.gitconfig` 또는 `~/.work.gitconfig`)를 연결한다. 링크 위치에 일반 파일이나 폴더가 있으면 그대로 두고 오류를 반환한다.
 
 ## Git 설정
 
 `~/.gitconfig`는 일반 파일로 유지한다. Git이 자동으로 기록한 설정과 `git config --global`로 추가한 값은 이 PC에만 남는다.
-공통 설정은 `features/git/.gitconfig`에서, 사용자 정보는 `features/git/.home.gitconfig` 또는 `features/git/.work.gitconfig`에서 수정한다.
-DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로컬 파일에 빠진 include만 추가한다.
+공통 설정은 `features/git/.common.gitconfig`에서, 사용자 정보는 `features/git/.home.gitconfig` 또는 `features/git/.work.gitconfig`에서 수정한다.
+DSC가 각각 `~/.common.gitconfig`과 프로필별 파일(`~/.home.gitconfig` 또는 `~/.work.gitconfig`)로 연결한다.
+
+`lyra95.Git/GitConfigSet`은 `~/.gitconfig`의 지정한 키를 `value` 배열 순서대로 교체한다. 값이 하나여도 배열로 선언한다. 심볼릭 링크인 `~/.gitconfig`는 수정하지 않는다.
+`include.path`에는 공통 설정과 선택한 프로필만 남는다. 직접 추가한 다른 `include.path`도 제거되며 다른 키는 유지된다.
 
 ## 선택 구성
 
@@ -188,7 +191,7 @@ YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 
 `make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.
 `bootstrap/winget.yaml`은 `winget configure validate`로 검사하고 나머지는 설치된 DSC와 리소스의 스키마로 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
-PowerShell 어댑터는 속성 스키마를 제공하지 않아 `VSComponents`, `lyra95.Environment/UserPathEntry`, `lyra95.Npm/NpmGlobalPackage`는 문서 구조와 의존성만 정적으로 검사한다. 속성과 설치 상태는 각각 관리자 PowerShell에서 `make test CONFIG=features/rust/system.yaml`, 일반 PowerShell에서 `make test CONFIG=personal.yaml` 또는 `make test CONFIG=work.yaml`로 확인한다.
+`resources/`의 PowerShell 클래스는 `*.dsc.adaptedResource.json`에 속성 스키마를 선언한다. 별도 매니페스트가 없는 `VSComponents`는 문서 구조와 의존성만 정적으로 검사한다. 속성과 설치 상태는 관리자 PowerShell에서 `make test CONFIG=features/rust/system.yaml`로 확인한다.
 `make test`는 실제로 `dsc config test`를 실행하며 오류가 있거나 목표 상태와 다른 리소스가 있으면 실패한다.
 
 ## 메모

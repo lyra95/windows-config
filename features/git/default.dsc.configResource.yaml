@@ -12,6 +12,10 @@ parameters:
   profile:
     type: string
     allowedValues: [personal, work]
+    defaultValue: personal
+
+variables:
+  identityFile: "[if(equals(parameters('profile'), 'work'), '.work.gitconfig', '.home.gitconfig')]"
 
 resources:
   - name: fork
@@ -35,27 +39,26 @@ resources:
   - name: GitCommon
     type: OpenDsc.FileSystem/SymbolicLink
     properties:
-      path: "[path(envvar('USERPROFILE'), '.gitconfig-common')]"
-      target: "[path(envvar('DSC_CONFIG_ROOT'), '.gitconfig')]"
+      path: "[path(envvar('USERPROFILE'), '.common.gitconfig')]"
+      target: "[path(envvar('DSC_CONFIG_ROOT'), '.common.gitconfig')]"
 
   - name: GitUser
     type: OpenDsc.FileSystem/SymbolicLink
     properties:
-      path: "[path(envvar('USERPROFILE'), '.gitconfig-user')]"
-      target: "[path(envvar('DSC_CONFIG_ROOT'), if(equals(parameters('profile'), 'work'), '.work.gitconfig', '.home.gitconfig'))]"
+      path: "[path(envvar('USERPROFILE'), variables('identityFile'))]"
+      target: "[path(envvar('DSC_CONFIG_ROOT'), variables('identityFile'))]"
 
-  # Git이 자동으로 기록하는 설정은 사용자 홈의 일반 파일에 보관
-  - name: gitconfig
-    type: Microsoft.DSC.Transitional/PowerShellScript
+  - name: GitIncludes
+    type: lyra95.Git/GitConfigSet
     dependsOn:
       - "[resourceId('Microsoft.WinGet/Package', 'git')]"
       - "[resourceId('OpenDsc.FileSystem/SymbolicLink', 'GitCommon')]"
       - "[resourceId('OpenDsc.FileSystem/SymbolicLink', 'GitUser')]"
     properties:
-      testScript: |
-        & "$env:DSC_CONFIG_ROOT\local-config.ps1" -Mode Test
-      setScript: |
-        & "$env:DSC_CONFIG_ROOT\local-config.ps1" -Mode Set
+      key: include.path
+      value:
+        - ~/.common.gitconfig
+        - "[concat('~/', variables('identityFile'))]"
 
 outputs:
   profile:
