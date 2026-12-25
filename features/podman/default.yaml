@@ -23,7 +23,7 @@ resources:
       - "[resourceId('Microsoft.WinGet/Package', 'PodmanCli')]"
     properties:
       path: "[path(envvar('USERPROFILE'), '.local', 'bin', 'docker.exe')]"
-      # 설치 직후에는 현재 프로세스의 PATH에 Podman이 없을 수 있다.
+      # todo: (확인 필요) 설치 직후에는 현재 프로세스의 PATH에 Podman이 없을 수 있다.
       target: >-
         [coalesce(tryWhich('podman.exe'),
         tryWhich(path(envvar('LOCALAPPDATA'), 'Programs', 'Podman', 'podman.exe')),
