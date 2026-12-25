@@ -1,19 +1,19 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 directives:
   securityContext: restricted
 
 resources:
-  - name: podman-desktop
+  - name: PodmanDesktop
     type: Microsoft.WinGet/Package
     properties:
       id: RedHat.Podman-Desktop
       source: winget
 
   # Desktop에 번들된 MSI로 설치하고 이후 업그레이드는 Desktop에서 관리
-  - name: podman-cli
+  - name: PodmanCli
     type: Microsoft.DSC.Transitional/PowerShellScript
     dependsOn:
-      - "[resourceId('Microsoft.WinGet/Package', 'podman-desktop')]"
+      - "[resourceId('Microsoft.WinGet/Package', 'PodmanDesktop')]"
     properties:
       testScript: |
         return [bool](& "$env:DSC_CONFIG_ROOT\find-podman.ps1")
@@ -28,10 +28,10 @@ resources:
         # 0 = 성공, 3010 = 성공(재부팅 필요)
         if ($installerProcess.ExitCode -notin 0, 3010) { throw "Podman CLI 설치 실패 (exit $($installerProcess.ExitCode)). 로그: $logPath" }
 
-  - name: docker-symlink
+  - name: DockerSymlink
     type: Microsoft.DSC.Transitional/PowerShellScript
     dependsOn:
-      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'podman-cli')]"
+      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'PodmanCli')]"
     properties:
       testScript: |
         & "$env:DSC_CONFIG_ROOT\..\scripts\link.ps1" -Name Docker -Mode Test

@@ -1,8 +1,8 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
   # $HOME\.local\bin 경로를 사용자 PATH에 추가
-  - name: local-bin
+  - name: LocalBin
     type: Microsoft.DSC.Transitional/PowerShellScript
     properties:
       testScript: |
@@ -11,7 +11,7 @@ resources:
         & "$env:DSC_CONFIG_ROOT\base\user-path.ps1" -Mode Set -Directory "$HOME\.local\bin"
 
   # 파워쉘 프로필에서 로드할 스크립트 폴더 생성
-  - name: my-ps-scripts
+  - name: MyPsScripts
     type: Microsoft.DSC.Transitional/PowerShellScript
     properties:
       testScript: |
@@ -31,13 +31,13 @@ resources:
       id: Microsoft.PowerShell
       source: winget
 
-  - name: windows-terminal
+  - name: WindowsTerminal
     type: Microsoft.WinGet/Package
     properties:
       id: Microsoft.WindowsTerminal
       source: winget
 
-  - name: jetbrains-mono-nerd-font
+  - name: JetBrainsMonoNerdFont
     type: Microsoft.WinGet/Package
     properties:
       id: DEVCOM.JetBrainsMonoNerdFont
@@ -79,16 +79,16 @@ resources:
       id: MikeFarah.yq
       source: winget
 
-  - name: gnu-make
+  - name: GnuMake
     type: Microsoft.WinGet/Package
     properties:
       id: GnuWin32.Make
       source: winget
 
-  - name: register-gnu-make
+  - name: RegisterGnuMake
     type: Microsoft.DSC.Transitional/PowerShellScript
     dependsOn:
-      - "[resourceId('Microsoft.WinGet/Package', 'gnu-make')]"
+      - "[resourceId('Microsoft.WinGet/Package', 'GnuMake')]"
     properties:
       testScript: |
         & "$env:DSC_CONFIG_ROOT\base\user-path.ps1" -Mode Test -Directory 'C:\Program Files (x86)\GnuWin32\bin'
@@ -113,7 +113,7 @@ resources:
       setScript: |
         if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) { Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Repository PSGallery -Force }
 
-  - name: powershell-profile
+  - name: PowerShellProfile
     type: Microsoft.DSC.Transitional/PowerShellScript
     dependsOn:
       - "[resourceId('Microsoft.WinGet/Package', 'powershell')]"

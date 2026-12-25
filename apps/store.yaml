@@ -1,4 +1,4 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
   # 매번 재설치 여부를 물어봐서 별도 실행

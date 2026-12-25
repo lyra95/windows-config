@@ -1,4 +1,4 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
   - name: 1password
@@ -7,7 +7,7 @@ resources:
       id: AgileBits.1Password
       source: winget
 
-  - name: 1password-cli
+  - name: 1PasswordCli
     type: Microsoft.WinGet/Package
     properties:
       id: AgileBits.1Password.CLI
@@ -37,7 +37,7 @@ resources:
       id: Anki.Anki
       source: winget
 
-  - name: space-sniffer
+  - name: SpaceSniffer
     type: Microsoft.WinGet/Package
     properties:
       id: UderzoSoftware.SpaceSniffer

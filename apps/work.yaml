@@ -1,4 +1,4 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
   - name: jetbrains
@@ -19,7 +19,7 @@ resources:
       id: Perforce.P4V
       source: winget
 
-  - name: p4-settings
+  - name: P4Settings
     type: Microsoft.DSC.Transitional/PowerShellScript
     dependsOn:
       - "[resourceId('Microsoft.WinGet/Package', 'p4v')]"
@@ -55,7 +55,7 @@ resources:
       id: Pulumi.Pulumi
       source: winget
 
-  - name: unity-hub
+  - name: UnityHub
     type: Microsoft.WinGet/Package
     properties:
       id: Unity.UnityHub

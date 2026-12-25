@@ -1,9 +1,9 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 directives:
   securityContext: elevated
 
 resources:
-  - name: visual-cpp-runtime
+  - name: VisualCppRuntime
     type: Microsoft.WinGet/Package
     properties:
       id: Microsoft.VCRedist.2015+.x64

@@ -1,4 +1,4 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 directives:
   securityContext: restricted
 
@@ -9,7 +9,7 @@ resources:
       id: astral-sh.uv
       source: winget
 
-  - name: codex-cli-npm
+  - name: CodexCliNpm
     type: Microsoft.DSC.Transitional/PowerShellScript
     properties:
       testScript: |
@@ -31,13 +31,13 @@ resources:
       id: Anthropic.Claude
       source: winget
 
-  - name: claude-cli
+  - name: ClaudeCli
     type: Microsoft.WinGet/Package
     properties:
       id: Anthropic.ClaudeCode
       source: winget
 
-  - name: claude-completion
+  - name: ClaudeCompletion
     type: Microsoft.DSC.Transitional/PowerShellScript
     properties:
       testScript: |

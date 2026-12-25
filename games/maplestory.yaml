@@ -1,9 +1,9 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 directives:
   securityContext: restricted
 
 resources:
-  - name: nexon-plug
+  - name: NexonPlug
     type: Microsoft.WinGet/Package
     properties:
       id: Nexon.NexonPlug

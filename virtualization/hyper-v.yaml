@@ -1,65 +1,65 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 directives:
   securityContext: elevated
 
 resources:
-  - name: hyper-v-all
+  - name: HyperVAll
     type: Microsoft.Windows/OptionalFeatureList
     properties:
       features:
         - featureName: Microsoft-Hyper-V-All
           state: Installed
 
-  - name: hyper-v-platform
+  - name: HyperVPlatform
     type: Microsoft.Windows/OptionalFeatureList
     dependsOn:
-      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-all')]"
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'HyperVAll')]"
     properties:
       features:
         - featureName: Microsoft-Hyper-V
           state: Installed
 
-  - name: hyper-v-hypervisor
+  - name: HyperVHypervisor
     type: Microsoft.Windows/OptionalFeatureList
     dependsOn:
-      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-platform')]"
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'HyperVPlatform')]"
     properties:
       features:
         - featureName: Microsoft-Hyper-V-Hypervisor
           state: Installed
 
-  - name: hyper-v-services
+  - name: HyperVServices
     type: Microsoft.Windows/OptionalFeatureList
     dependsOn:
-      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-hypervisor')]"
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'HyperVHypervisor')]"
     properties:
       features:
         - featureName: Microsoft-Hyper-V-Services
           state: Installed
 
-  - name: hyper-v-tools
+  - name: HyperVTools
     type: Microsoft.Windows/OptionalFeatureList
     dependsOn:
-      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-all')]"
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'HyperVAll')]"
     properties:
       features:
         - featureName: Microsoft-Hyper-V-Tools-All
           state: Installed
 
-  - name: hyper-v-manager
+  - name: HyperVManager
     type: Microsoft.Windows/OptionalFeatureList
     dependsOn:
-      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-tools')]"
-      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-services')]"
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'HyperVTools')]"
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'HyperVServices')]"
     properties:
       features:
         - featureName: Microsoft-Hyper-V-Management-Clients
           state: Installed
 
-  - name: hyper-v-powershell
+  - name: HyperVPowerShell
     type: Microsoft.Windows/OptionalFeatureList
     dependsOn:
-      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-tools')]"
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'HyperVTools')]"
     properties:
       features:
         - featureName: Microsoft-Hyper-V-Management-PowerShell

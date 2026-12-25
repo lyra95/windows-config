@@ -1,18 +1,18 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 directives:
   securityContext: elevated
 
 resources:
-  - name: vs-build-tools
+  - name: VsBuildTools
     type: Microsoft.WinGet/Package
     properties:
       id: Microsoft.VisualStudio.2022.BuildTools
       source: winget
 
-  - name: vc-tools
+  - name: VcTools
     type: Microsoft.DSC.Transitional/PowerShellScript
     dependsOn:
-      - "[resourceId('Microsoft.WinGet/Package', 'vs-build-tools')]"
+      - "[resourceId('Microsoft.WinGet/Package', 'VsBuildTools')]"
     properties:
       testScript: |
         & "$env:DSC_CONFIG_ROOT\vs-tools.ps1" -Mode Test

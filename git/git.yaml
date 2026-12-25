@@ -1,4 +1,4 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 parameters:
   identity:
@@ -18,13 +18,13 @@ resources:
       id: Git.Git
       source: winget
 
-  - name: github-cli
+  - name: GitHubCli
     type: Microsoft.WinGet/Package
     properties:
       id: GitHub.cli
       source: winget
 
-  - name: git-user
+  - name: GitUser
     type: Microsoft.DSC.Transitional/PowerShellScript
     properties:
       input: "[parameters('identity')]"
@@ -35,7 +35,7 @@ resources:
         param($identity)
         & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Identity -Identity $identity -Mode Set
 
-  - name: git-common
+  - name: GitCommon
     type: Microsoft.DSC.Transitional/PowerShellScript
     properties:
       testScript: |
@@ -48,8 +48,8 @@ resources:
     type: Microsoft.DSC.Transitional/PowerShellScript
     dependsOn:
       - "[resourceId('Microsoft.WinGet/Package', 'git')]"
-      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'git-common')]"
-      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'git-user')]"
+      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'GitCommon')]"
+      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'GitUser')]"
     properties:
       testScript: |
         & "$env:DSC_CONFIG_ROOT\git\local-config.ps1" -Mode Test

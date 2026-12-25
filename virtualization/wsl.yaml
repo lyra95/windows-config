@@ -1,9 +1,9 @@
-$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 directives:
   securityContext: elevated
 
 resources:
-  - name: Microsoft.WSL
+  - name: MicrosoftWSL
     type: Microsoft.WinGet/Package
     properties:
       id: Microsoft.WSL
@@ -12,7 +12,7 @@ resources:
   - name: EnableWSLFeature
     type: Microsoft.Windows/OptionalFeatureList
     dependsOn:
-      - "[resourceId('Microsoft.WinGet/Package', 'Microsoft.WSL')]"
+      - "[resourceId('Microsoft.WinGet/Package', 'MicrosoftWSL')]"
     properties:
       features:
         - featureName: Microsoft-Windows-Subsystem-Linux
@@ -21,7 +21,7 @@ resources:
   - name: EnableVirtualMachinePlatform
     type: Microsoft.Windows/OptionalFeatureList
     dependsOn:
-      - "[resourceId('Microsoft.WinGet/Package', 'Microsoft.WSL')]"
+      - "[resourceId('Microsoft.WinGet/Package', 'MicrosoftWSL')]"
     properties:
       features:
         - featureName: VirtualMachinePlatform
