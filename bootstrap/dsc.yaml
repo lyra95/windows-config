@@ -1,10 +1,10 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
-  - name: LocalDscModule
+  - name: LocalDscModules
     type: Microsoft.DSC.Transitional/PowerShellScript
     properties:
       testScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name lyra95 -Mode Test
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name DscModules -Mode Test
       setScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name lyra95 -Mode Set
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name DscModules -Mode Set

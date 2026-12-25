@@ -1,14 +1,10 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
-  # DSC 3.3과 OpenDSC 0.5.1에서는 사용자 PATH에 항목 하나만 추가할 수 없어 헬퍼를 사용한다.
   - name: LocalBin
-    type: Microsoft.DSC.Transitional/PowerShellScript
+    type: lyra95.Environment/UserPathEntry
     properties:
-      testScript: |
-        & "$env:DSC_CONFIG_ROOT\base\user-path.ps1" -Mode Test -Directory "$HOME\.local\bin"
-      setScript: |
-        & "$env:DSC_CONFIG_ROOT\base\user-path.ps1" -Mode Set -Directory "$HOME\.local\bin"
+      directory: "[path(envvar('USERPROFILE'), '.local', 'bin')]"
 
   # 파워쉘 프로필에서 로드할 스크립트 폴더 생성
   - name: MyPsScripts

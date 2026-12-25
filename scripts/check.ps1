@@ -66,7 +66,7 @@ function Test-DscDocument {
         $dependencies[$id] = @($resource['dependsOn'] | Where-Object { $_ })
 
         # PowerShell 클래스 리소스는 속성 스키마가 없어 어댑터가 실행 시 검사한다.
-        if ($resource.type -in 'Microsoft.VisualStudio.DSC/VSComponents', 'lyra95/NpmGlobalPackage' -and
+        if ($resource.type -in 'Microsoft.VisualStudio.DSC/VSComponents', 'lyra95.Npm/NpmGlobalPackage', 'lyra95.Environment/UserPathEntry' -and
             $resource['directives']?['requireAdapter'] -in $null, 'Microsoft.Adapter/PowerShell') {
             Write-Verbose "$id 속성은 dsc config test로 검사"
             continue

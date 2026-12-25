@@ -14,7 +14,7 @@ resources:
   # https://github.com/openai/codex/issues/38975
   # https://github.com/openai/codex/issues/51721
   - name: CodexCli
-    type: lyra95/NpmGlobalPackage
+    type: lyra95.Npm/NpmGlobalPackage
     properties:
       name: "@openai/codex"
 

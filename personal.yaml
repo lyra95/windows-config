@@ -1,6 +1,7 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 directives:
   securityContext: restricted
+  resourceDiscovery: duringDeployment
 
 resources:
   - name: Bootstrap
