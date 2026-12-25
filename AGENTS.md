@@ -39,15 +39,15 @@ Run `games/maplestory.yaml` as the normal user. Only `games/locale.yaml` needs e
 - Check helpers under `Set-StrictMode -Version Latest`. Registry entries may lack properties such as DisplayName.
 - Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.
 - Run `make fmt` for treefmt and `make check` for static checks (`make lint` and `make validate`). After editing the profile, run `Reload` in the live PowerShell session. Use `make test CONFIG=personal.yaml` or the appropriate entry point for machine state checks. A mismatch returns a nonzero exit code.
-- When changing non-WinGet installers, update `scripts/update-non-winget.ps1` in the same change if reliable automation exists; otherwise document the update path beside the resource or in the updater. Do not add speculative package managers or WinGet apps to this updater.
+- When changing non-WinGet installers, update the Makefile update targets in the same change if reliable automation exists. Otherwise document the update path beside the resource or in the README. Keep WinGet apps and speculative package managers out of these targets.
 
 ## Non-WinGet updates
 
-Run in PowerShell 7:
+Run from the repository root with GNU Make and PowerShell 7.
 
 ```powershell
-pwsh -File .\scripts/update-non-winget.ps1 -WhatIf
-pwsh -File .\scripts/update-non-winget.ps1
+make -n update
+make update
 ```
 
 Handles PowerShell Gallery modules, global npm packages (including Codex), and the installed NVIDIA App. `nvidia/nvidia.ps1` resolves the official x64/ARM64 download link, skips equal/newer versions, verifies the NVIDIA signature, and checks installer exit code and installed version. A changed page/link format fails explicitly; keep it synchronized with NVIDIA's download page. Update Podman CLI through Podman Desktop.

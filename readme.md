@@ -90,6 +90,17 @@ DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로�
 | `games/maplestory.yaml`       | 일반   | 넥슨 플러그                                                                               |
 | `games/locale.yaml`           | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅                                  |
 
+## Rust 빌드 도구
+
+관리자 PowerShell 7에서 `dev/rust-system.yaml`을 적용한다. DSC 3.3의 `resourceDiscovery: duringDeployment`로 실행 중에 리소스를 검색하므로 같은 구성에서 PSGallery의 `Microsoft.VisualStudio.DSC` 모듈을 현재 사용자에게 설치하고 `VSComponents`를 사용한다.
+
+Visual Studio 2022 Build Tools 릴리스 채널에 C++ 워크로드, x86/x64 MSVC 도구와 Windows 11 SDK 26100을 지정한다. 설치 시 권장 구성 요소도 포함한다. Visual Studio Installer에서 재부팅을 요청하면 재부팅한 뒤 검사한다.
+
+```powershell
+dsc config set -f .\dev\rust-system.yaml
+make test CONFIG=dev/rust-system.yaml
+```
+
 ## Claude 자동완성
 
 `ai/ai.yaml` 적용 후 PowerShell을 다시 열면 `base/profile.ps1`에서 `carapace claude powershell`로 Claude 전용 자동완성을 등록한다. 명령과 옵션 후보는 Carapace 버전에 따라 달라진다. 1.8.6에서는 `--model`에 일부 별칭만 표시되고 `--prompt-suggestions`의 값 후보는 제공되지 않는다.
@@ -97,11 +108,14 @@ DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로�
 ## 업데이트
 
 ```powershell
-pwsh -File .\scripts\update-non-winget.ps1 -WhatIf
-pwsh -File .\scripts\update-non-winget.ps1
+make -n update           # 실행할 명령만 표시
+make update              # 아래 세 작업을 차례로 실행
+make update-powershell   # Update-PSResource로 PSGallery 모듈 업데이트
+make update-npm          # npm이 있으면 전역 패키지 업데이트
+make update-nvidia       # 이미 설치된 NVIDIA App만 업데이트
 ```
 
-PowerShell 모듈, 전역 npm 패키지와 기존 NVIDIA App을 업데이트한다. Podman CLI는 Desktop에서 업데이트한다.
+저장소 루트에서 GNU Make로 실행한다. `make update`는 한 작업이 실패해도 나머지 작업을 시도하며, 실패한 작업이 있으면 0이 아닌 종료 코드를 반환한다. PowerShell 모듈은 실행 중에만 PSGallery를 신뢰하며 저장소 설정은 변경하지 않는다. `make -n update`는 업데이트 가능 여부를 조회하지 않는다. Podman CLI는 Desktop에서 업데이트한다.
 
 ## 포맷과 검사
 
@@ -135,6 +149,7 @@ YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 
 `make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.
 `bootstrap.yaml`은 `winget configure validate`로 검사하고 나머지는 설치된 DSC와 리소스의 스키마로 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
+`VSComponents`는 PowerShell 어댑터가 속성 스키마를 제공하지 않아 문서 구조와 의존성만 정적으로 검사한다. 속성과 설치 상태는 관리자 PowerShell에서 위의 Rust 빌드 도구 검사로 확인한다.
 `make test`는 실제로 `dsc config test`를 실행하며 오류가 있거나 목표 상태와 다른 리소스가 있으면 실패한다.
 
 ## 메모

@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('Get', 'Test', 'Set')]
+    [ValidateSet('Get', 'Test', 'Set', 'Update')]
     [string] $Mode
 )
 
@@ -59,12 +59,15 @@ function Get-LatestNvidiaInstaller {
     return $latestInstaller
 }
 
+$installedVersion = Get-InstalledNvidiaVersion
 if ($Mode -eq 'Get') {
-    return Get-InstalledNvidiaVersion
+    return $installedVersion
+}
+if ($Mode -eq 'Update' -and $null -eq $installedVersion) {
+    return
 }
 
 $latestInstaller = Get-LatestNvidiaInstaller
-$installedVersion = Get-InstalledNvidiaVersion
 $upToDate = $null -ne $installedVersion -and $installedVersion -ge $latestInstaller.Version
 if ($Mode -eq 'Test') {
     return $upToDate
@@ -75,7 +78,7 @@ if ($upToDate) {
 
 $installerPath = Join-Path ([IO.Path]::GetTempPath()) ("NVIDIA_app_$([guid]::NewGuid()).exe")
 try {
-    Write-Host "NVIDIA App $($latestInstaller.Version) 다운로드 및 설치"
+    Write-Information "NVIDIA App $($latestInstaller.Version) 다운로드 및 설치" -InformationAction Continue
     Invoke-WebRequest -Uri $latestInstaller.Uri -OutFile $installerPath -UseBasicParsing -TimeoutSec 1800
     $signature = Get-AuthenticodeSignature -LiteralPath $installerPath
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(?:^|,\s*)O=NVIDIA Corporation(?:,|$)') {

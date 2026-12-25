@@ -13,10 +13,6 @@ function Test-PowerShellSource {
     if ($Location -eq 'base/profile.ps1') {
         $settings.ExcludeRules += @('PSAvoidGlobalVars', 'PSAvoidUsingInvokeExpression', 'PSUseApprovedVerbs', 'PSUseSingularNouns')
     }
-    # 콘솔 메시지가 DSC 반환값이나 업데이트 결과에 섞이지 않도록 Write-Host 사용
-    if ($Location -in 'scripts/update-non-winget.ps1', 'nvidia/nvidia.ps1') {
-        $settings.ExcludeRules += 'PSAvoidUsingWriteHost'
-    }
 
     $inputParameters = if ($PSBoundParameters.ContainsKey('Code')) {
         @{ ScriptDefinition = $Code }
@@ -68,6 +64,13 @@ function Test-DscDocument {
             throw "리소스 중복 $id"
         }
         $dependencies[$id] = @($resource['dependsOn'] | Where-Object { $_ })
+
+        # PowerShell 클래스 리소스는 속성 스키마가 없어 어댑터가 실행 시 검사한다.
+        if ($resource.type -eq 'Microsoft.VisualStudio.DSC/VSComponents' -and
+            $resource['directives']?['requireAdapter'] -eq 'Microsoft.Adapter/PowerShell') {
+            Write-Verbose "$id 속성은 관리자 PowerShell에서 dsc config test로 검사"
+            continue
+        }
 
         $properties = $resource.properties
         $schema = Get-DscSchema $resource.type
