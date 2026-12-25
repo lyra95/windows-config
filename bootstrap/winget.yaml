@@ -4,16 +4,19 @@
 properties:
   resources:
     - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: PowerShell7
       settings:
         id: Microsoft.PowerShell
         source: winget
 
     - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: MicrosoftDSC
       settings:
         id: 9NVTPZWRC6KQ
         source: msstore
 
     - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: OpenDscResources
       settings:
         id: OpenDsc.Resources
         source: winget

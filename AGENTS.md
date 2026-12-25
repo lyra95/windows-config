@@ -4,10 +4,10 @@ Personal Windows dotfiles. No build, test suite, or CI. Preserve nearby Korean c
 
 ## Configuration
 
-Use native DSC v3 with `dsc config` from the repository root. The only exception is `bootstrap.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7, DSC and OpenDsc.Resources. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for the file map, prerequisites and commands.
+Use native DSC v3 with `dsc config` from the repository root. The only exception is `bootstrap/winget.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7, DSC and OpenDsc.Resources. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for the file map, prerequisites and commands.
 
-- Run `system.yaml` elevated for the runtime and Developer Mode. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
-- Both user entry points include `base/base.yaml`, `git/git.yaml`, `apps/common.yaml` and the matching app list. Base and Git scripts use the top-level `$env:DSC_CONFIG_ROOT`. They are not standalone entry points.
+- Run `bootstrap/system.yaml` elevated for the runtime and Developer Mode. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
+- Both user entry points include `bootstrap/dsc.yaml` before `base/base.yaml`, `git/git.yaml`, `apps/common.yaml` and the matching app list. Bootstrap, Base and Git scripts use the top-level `$env:DSC_CONFIG_ROOT`. They are not standalone entry points.
 - Keep optional configurations separate. Use `directives.securityContext` on the document to require elevated or restricted execution. This does not trigger UAC. Standalone optional documents resolve assets from their own directory.
 - Keep WSL and Hyper-V independent. Reboot manually before verification. Hyper-V requires firmware virtualization and a supported Windows edition. Do not create VMs or change the Podman provider.
 - Use `dsc config test -f .\personal.yaml` or the matching entry point to verify. Check nested `inDesiredState` as well as `hadErrors`. Do not run `set` just to validate edits.

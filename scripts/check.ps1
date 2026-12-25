@@ -118,8 +118,8 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Git 파일 목록 조회 실패'
 }
 $files = @($files | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
-# bootstrap.yaml은 Makefile에서 winget configure validate로 검사한다.
-$documents = @($files -match '\.ya?ml$' -ne 'bootstrap.yaml')
+# bootstrap/winget.yaml은 Makefile에서 winget configure validate로 검사한다.
+$documents = @($files -match '\.ya?ml$' -ne 'bootstrap/winget.yaml')
 $schemas = @{}
 $issues = [Collections.Generic.List[string]]::new()
 $scriptCount = 0

@@ -3,8 +3,15 @@ directives:
   securityContext: restricted
 
 resources:
+  - name: Bootstrap
+    type: Microsoft.DSC/Include
+    properties:
+      configurationFile: ./bootstrap/dsc.yaml
+
   - name: Base
     type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Bootstrap')]"
     properties:
       configurationFile: ./base/base.yaml
 

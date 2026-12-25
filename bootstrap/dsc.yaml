@@ -1,0 +1,10 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+resources:
+  - name: LocalDscModule
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name lyra95 -Mode Test
+      setScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name lyra95 -Mode Set

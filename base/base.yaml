@@ -1,14 +1,6 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
-  - name: LocalDscModule
-    type: Microsoft.DSC.Transitional/PowerShellScript
-    properties:
-      testScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name lyra95 -Mode Test
-      setScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name lyra95 -Mode Set
-
   # DSC 3.3과 OpenDSC 0.5.1에서는 사용자 PATH에 항목 하나만 추가할 수 없어 헬퍼를 사용한다.
   - name: LocalBin
     type: Microsoft.DSC.Transitional/PowerShellScript
@@ -28,12 +20,6 @@ resources:
     type: Microsoft.WinGet/Package
     properties:
       id: Microsoft.VisualStudioCode
-      source: winget
-
-  - name: powershell
-    type: Microsoft.WinGet/Package
-    properties:
-      id: Microsoft.PowerShell
       source: winget
 
   - name: WindowsTerminal
@@ -114,8 +100,6 @@ resources:
 
   - name: PowerShellProfile
     type: Microsoft.DSC.Transitional/PowerShellScript
-    dependsOn:
-      - "[resourceId('Microsoft.WinGet/Package', 'powershell')]"
     properties:
       testScript: |
         & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Profile -Mode Test

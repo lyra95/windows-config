@@ -10,10 +10,10 @@
 winget install --id Microsoft.VCRedist.2015+.x64 --exact --source winget --scope machine
 ```
 
-`bootstrap.yaml`은 PowerShell 7, Microsoft DSC 안정판, OpenDSC Resources를 설치한다. WinGet이 OpenDSC에 필요한 .NET 10 런타임도 설치한다. DSC 설치 전에도 실행할 수 있도록 이 파일만 WinGet 구성 0.2를 사용한다.
+`bootstrap/winget.yaml`은 PowerShell 7, Microsoft DSC 안정판, OpenDSC Resources를 설치한다. WinGet이 OpenDSC에 필요한 .NET 10 런타임도 설치한다. DSC 설치 전에도 실행할 수 있도록 이 파일만 WinGet 구성 0.2를 사용한다.
 
 ```powershell
-winget configure -f .\bootstrap.yaml
+winget configure -f .\bootstrap\winget.yaml
 ```
 
 기존 PC에 OpenDSC만 추가하려면 아래 두 번째 명령을 실행한다. Microsoft Store 사용이 제한된 PC에서는 두 명령을 실행하고 [DSC 공식 릴리스](https://github.com/PowerShell/DSC/releases)에서 Windows용 MSIX 번들을 설치한다.
@@ -39,8 +39,8 @@ dsc resource list OpenDsc.FileSystem/SymbolicLink
 1. 관리자 PowerShell에서 공통 런타임과 개발자 모드를 설정한다. 개발자 모드는 일반 사용자로 심볼릭 링크를 만들 때 필요하다.
 
 ```powershell
-dsc config set -f .\system.yaml
-dsc config test -f .\system.yaml
+dsc config set -f .\bootstrap\system.yaml
+dsc config test -f .\bootstrap\system.yaml
 ```
 
 2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 구성 모두 기본 셸, Git, 공통 앱을 포함한다. Git 사용자 정보는 `personal.yaml`이 `git/.home.gitconfig`를, `work.yaml`이 `git/.work.gitconfig`를 선택한다.
@@ -57,7 +57,7 @@ dsc config test -f .\work.yaml
 
 3. PATH와 프로필을 갱신하려면 터미널을 다시 연다. 검사 결과에서 `hadErrors`와 각 리소스의 `inDesiredState`를 함께 확인한다.
 
-`base/base.yaml`, `git/git.yaml`은 루트 구성에서 불러오는 파일이다. 스크립트는 `$env:DSC_CONFIG_ROOT`를 저장소 루트로 사용한다. 개별 패키지 설치 프로그램이 UAC 승인을 요청할 수 있다.
+`bootstrap/dsc.yaml`, `base/base.yaml`, `git/git.yaml`은 루트 구성에서 불러오는 파일이다. 스크립트는 `$env:DSC_CONFIG_ROOT`를 저장소 루트로 사용한다. 개별 패키지 설치 프로그램이 UAC 승인을 요청할 수 있다.
 
 ## 심볼릭 링크
 
@@ -103,7 +103,7 @@ make test CONFIG=dev/rust-system.yaml
 
 ## npm 전역 패키지
 
-`ai/ai.yaml`을 처음 실행하기 전에 `system.yaml`로 개발자 모드를 켜고 일반 PowerShell에서 `personal.yaml` 또는 `work.yaml`을 적용한다. 두 진입점이 공통으로 불러오는 `base/base.yaml`이 `resources/lyra95`를 PowerShell 7의 사용자 모듈 폴더에 심볼릭 링크로 연결한다. 같은 이름의 다른 모듈이나 링크는 덮어쓰지 않는다.
+`ai/ai.yaml`을 처음 실행하기 전에 `bootstrap/system.yaml`로 개발자 모드를 켜고 일반 PowerShell에서 `personal.yaml` 또는 `work.yaml`을 적용한다. 두 진입점이 기본 사용자 환경을 구성하기 전에 자동으로 불러오는 `bootstrap/dsc.yaml`이 `resources/lyra95`를 PowerShell 7의 사용자 모듈 폴더에 심볼릭 링크로 연결한다. 같은 이름의 다른 모듈이나 링크는 덮어쓰지 않는다.
 
 `lyra95/NpmGlobalPackage`는 `name`으로 전역 설치 여부를 확인한다. 버전 갱신은 `make update-npm`에서 처리한다.
 
@@ -146,7 +146,7 @@ make lint                         # YAML 문법과 PowerShell 정적 분석
 make validate                     # DSC 문서와 리소스 속성, Include 경로, dependsOn 검사
 make test                         # 현재 PC와 personal.yaml 비교
 make test CONFIG=work.yaml         # 회사 PC
-make test CONFIG=system.yaml       # 관리자 PowerShell
+make test CONFIG=bootstrap/system.yaml       # 관리자 PowerShell
 treefmt .\base\profile.ps1         # 파일 하나만 포맷
 ```
 
@@ -154,7 +154,7 @@ PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋에서 한 줄 블록 예�
 YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 
 `make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.
-`bootstrap.yaml`은 `winget configure validate`로 검사하고 나머지는 설치된 DSC와 리소스의 스키마로 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
+`bootstrap/winget.yaml`은 `winget configure validate`로 검사하고 나머지는 설치된 DSC와 리소스의 스키마로 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
 PowerShell 어댑터는 속성 스키마를 제공하지 않아 `VSComponents`와 `lyra95/NpmGlobalPackage`는 문서 구조와 의존성만 정적으로 검사한다. 속성과 설치 상태는 각각 관리자 PowerShell에서 `make test CONFIG=dev/rust-system.yaml`, 일반 PowerShell에서 `make test CONFIG=ai/ai.yaml`로 확인한다.
 `make test`는 실제로 `dsc config test`를 실행하며 오류가 있거나 목표 상태와 다른 리소스가 있으면 실패한다.
 
