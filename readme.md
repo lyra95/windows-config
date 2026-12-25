@@ -4,13 +4,24 @@
 
 ## 준비
 
-- PowerShell 7, WinGet, Microsoft DSC가 필요하다. 검사 환경은 WinGet 1.30.320, DSC 3.3.0이다.
-- 새 PC에서는 Visual C++ x64 런타임이 없으면 먼저 설치한다. DSC의 PowerShell 스크립트는 `pwsh`를 사용하므로 PowerShell 7도 미리 설치하고 터미널을 다시 연다.
-- DSC 설치 파일은 [공식 릴리스](https://github.com/PowerShell/DSC/releases)에서 Windows용 MSIX 번들을 선택한다.
+새 PC에서는 WinGet이 있는 일반 Windows PowerShell에서 시작한다. Visual C++ x64 런타임이 없으면 WinGet 구성 작업자가 시작되지 않을 수 있으므로 먼저 설치한다.
 
 ```powershell
 winget install --id Microsoft.VCRedist.2015+.x64 --exact --source winget --scope machine
-winget install --id Microsoft.PowerShell --exact --source winget
+```
+
+`bootstrap.yaml`은 PowerShell 7과 Microsoft DSC 안정판을 설치한다. DSC 설치 전에도 실행할 수 있도록 이 파일만 WinGet 구성 0.2를 사용한다. 두 프로그램이 이미 설치되어 있으면 건너뛴다.
+
+```powershell
+winget configure -f .\bootstrap.yaml
+```
+
+Microsoft Store 사용이 제한된 PC에서는 `winget install --id Microsoft.PowerShell --exact --source winget`으로 PowerShell 7을 설치하고 [DSC 공식 릴리스](https://github.com/PowerShell/DSC/releases)에서 Windows용 MSIX 번들을 설치한다.
+
+터미널을 다시 열고 PowerShell 7에서 확인한다. 검사 환경은 WinGet 1.30.320, DSC 3.3.0이다.
+
+```powershell
+pwsh --version
 dsc --version
 dsc resource list Microsoft.WinGet/Package
 ```
@@ -105,7 +116,7 @@ YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 자동 생성된 `ai/claude-completion.ps1`은 포맷과 PowerShell 린트에서 제외한다.
 
 `make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.
-검증에는 설치된 DSC와 리소스의 스키마를 사용한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
+`bootstrap.yaml`은 `winget configure validate`로 검사하고 나머지는 설치된 DSC와 리소스의 스키마로 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
 `make test`는 실제로 `dsc config test`를 실행하며 오류가 있거나 목표 상태와 다른 리소스가 있으면 실패한다.
 
 ## 메모

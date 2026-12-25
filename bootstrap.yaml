@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+# DSC와 PowerShell 7을 설치하기 전이므로 winget configure로 실행한다.
+# WinGet 구성 작업자에 필요한 Visual C++ x64 런타임은 먼저 설치한다.
+properties:
+  resources:
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      settings:
+        id: Microsoft.PowerShell
+        source: winget
+
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      settings:
+        id: 9NVTPZWRC6KQ
+        source: msstore
+
+  configurationVersion: 0.2.0

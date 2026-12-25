@@ -4,7 +4,7 @@ Personal Windows dotfiles. No build, test suite, or CI. Preserve nearby Korean c
 
 ## Configuration
 
-Use native DSC v3 with `dsc config` from the repository root. See `readme.md` for the file map, prerequisites and commands. PowerShell 7 must already be available for script resources. Keep the initial Visual C++ x64 runtime bootstrap on fresh machines.
+Use native DSC v3 with `dsc config` from the repository root. The only exception is `bootstrap.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7 and DSC before either is available. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for the file map, prerequisites and commands.
 
 - Run `system.yaml` elevated for the runtime and Developer Mode. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
 - Both user entry points include `base/base.yaml`, `git/git.yaml`, `apps/common.yaml` and the matching app list. Base and Git scripts use the top-level `$env:DSC_CONFIG_ROOT`. They are not standalone entry points.
@@ -34,7 +34,7 @@ Run `games/maplestory.yaml` as the normal user. Only `games/locale.yaml` needs e
 - Keep `~/.gitconfig` a local regular file. `git/local-config.ps1` manages its includes for `~/.gitconfig-common` and `~/.gitconfig-user`. Keep host-specific credential providers out of the repository.
 
 - Follow [General Coding Style](docs/coding-style/general.md) for all code changes, including PowerShell embedded in DSC YAML.
-- Use `Microsoft.WinGet/Package`, `Microsoft.DSC.Transitional/PowerShellScript`, `Microsoft.Windows/OptionalFeatureList` and `Microsoft.DSC/Include`. Use resource-level `dependsOn` with DSC `resourceId()` expressions. Script tests return a Boolean. Keep set operations idempotent.
+- Use `Microsoft.WinGet/Package`, `Microsoft.Windows/Registry`, `Microsoft.Windows/OptionalFeatureList` and `Microsoft.DSC/Include`. Use `Microsoft.DSC.Transitional/PowerShellScript` only when no existing resource or tool covers the task. Use resource-level `dependsOn` with DSC `resourceId()` expressions. Script tests return a Boolean. Keep set operations idempotent.
 - Preserve the targets managed by `scripts/link.ps1` in `base/`, `git/` and `ai/`. Pass the Git identity explicitly from `personal.yaml` (home) or `work.yaml` (work). Regenerate `ai/claude-completion.ps1` from `claude -h` when flags change and record the version.
 - Check helpers under `Set-StrictMode -Version Latest`. Registry entries may lack properties such as DisplayName.
 - Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.

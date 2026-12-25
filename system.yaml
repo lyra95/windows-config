@@ -11,12 +11,9 @@ resources:
       useLatest: true
 
   - name: DeveloperMode
-    type: Microsoft.DSC.Transitional/PowerShellScript
+    type: Microsoft.Windows/Registry
     properties:
-      testScript: |
-        $path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
-        return (Get-ItemPropertyValue $path AllowDevelopmentWithoutDevLicense -ErrorAction SilentlyContinue) -eq 1
-      setScript: |
-        $path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
-        if (-not (Test-Path $path)) { $null = New-Item $path }
-        $null = New-ItemProperty $path AllowDevelopmentWithoutDevLicense -PropertyType DWord -Value 1 -Force
+      keyPath: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock
+      valueName: AllowDevelopmentWithoutDevLicense
+      valueData:
+        DWord: 1
