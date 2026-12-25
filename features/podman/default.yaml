@@ -3,35 +3,24 @@ directives:
   securityContext: restricted
 
 resources:
+  - name: PodmanCli
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Podman.CLI
+      source: winget
+
   - name: PodmanDesktop
     type: Microsoft.WinGet/Package
+    dependsOn:
+      - "[resourceId('Microsoft.WinGet/Package', 'PodmanCli')]"
     properties:
       id: RedHat.Podman-Desktop
       source: winget
 
-  # Desktop에 번들된 MSI로 설치하고 이후 업그레이드는 Desktop에서 관리
-  - name: PodmanCli
-    type: Microsoft.DSC.Transitional/PowerShellScript
-    dependsOn:
-      - "[resourceId('Microsoft.WinGet/Package', 'PodmanDesktop')]"
-    properties:
-      testScript: |
-        return [bool](& "$env:DSC_CONFIG_ROOT\find-podman.ps1")
-      setScript: |
-        if (& "$env:DSC_CONFIG_ROOT\find-podman.ps1") { return }
-        $desktopPath = "$env:LOCALAPPDATA\Programs\Podman Desktop"
-        $msi = Get-ChildItem -Path "$desktopPath\resources\extensions\podman" -Recurse -Filter 'podman-installer-windows-amd64.msi' -ErrorAction SilentlyContinue |
-          Select-Object -First 1
-        if ($null -eq $msi) { throw "Podman Desktop에 번들된 Podman CLI 설치 파일을 찾을 수 없습니다: $desktopPath" }
-        $logPath = Join-Path $env:TEMP 'podman-cli-install.log'
-        $installerProcess = Start-Process -FilePath msiexec.exe -Wait -PassThru -ArgumentList @('/i', "`"$($msi.FullName)`"", '/qn', '/norestart', 'MACHINE_PROVIDER=wsl', '/L*V', "`"$logPath`"")
-        # 0 = 성공, 3010 = 성공(재부팅 필요)
-        if ($installerProcess.ExitCode -notin 0, 3010) { throw "Podman CLI 설치 실패 (exit $($installerProcess.ExitCode)). 로그: $logPath" }
-
   - name: DockerDestination
     type: lyra95.FileSystem/LinkDestination
     dependsOn:
-      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'PodmanCli')]"
+      - "[resourceId('Microsoft.WinGet/Package', 'PodmanCli')]"
     properties:
       path: "[path(envvar('USERPROFILE'), '.local', 'bin', 'docker.exe')]"
       # 설치 직후에는 현재 프로세스의 PATH에 Podman이 없을 수 있다.

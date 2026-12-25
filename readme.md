@@ -114,7 +114,7 @@ DSC가 각각 `~/.common.gitconfig`과 프로필별 파일(`~/.home.gitconfig` �
 | `features/rust/system.yaml`     | 관리자 | VS 2022 Build Tools, C++ 도구와 Windows SDK 설치. 업데이트는 Visual Studio Installer 사용 |
 | `features/rust/default.yaml`    | 일반   | 빌드 도구 설치 후 Rustup 설치                                                             |
 | `features/wsl/default.yaml`     | 관리자 | WSL 및 가상 머신 플랫폼. 필요시 재부팅                                                    |
-| `features/podman/default.yaml`  | 일반   | WSL 준비 후 Desktop, CLI와 docker.exe 링크 설정                                           |
+| `features/podman/default.yaml`  | 일반   | WSL 준비 후 WinGet으로 CLI와 Desktop 설치 및 docker.exe 링크 설정                         |
 | `features/hyper-v/default.yaml` | 관리자 | 지원 에디션 및 펌웨어 가상화 필요. 적용 후 수동 재부팅                                    |
 | `features/games/default.yaml`   | 일반   | 넥슨 플러그                                                                               |
 | `features/games/locale.yaml`    | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅                                  |
@@ -151,7 +151,7 @@ make update-powershell   # Update-PSResource로 PSGallery 모듈 업데이트
 make update-npm          # npm이 있으면 전역 패키지 업데이트
 ```
 
-저장소 루트에서 GNU Make로 실행한다. `make update`는 한 작업이 실패해도 나머지 작업을 시도하며, 실패한 작업이 있으면 0이 아닌 종료 코드를 반환한다. PowerShell 모듈은 실행 중에만 PSGallery를 신뢰하며 저장소 설정은 변경하지 않는다. `make -n update`는 업데이트 가능 여부를 조회하지 않는다. Podman CLI는 Desktop에서 업데이트한다. NVIDIA App 업데이트는 앱에서 관리한다.
+저장소 루트에서 GNU Make로 실행한다. `make update`는 한 작업이 실패해도 나머지 작업을 시도하며, 실패한 작업이 있으면 0이 아닌 종료 코드를 반환한다. PowerShell 모듈은 실행 중에만 PSGallery를 신뢰하며 저장소 설정은 변경하지 않는다. `make -n update`는 업데이트 가능 여부를 조회하지 않는다. Podman CLI는 `winget upgrade --id Podman.CLI --exact`로 업데이트한다. NVIDIA App 업데이트는 앱에서 관리한다.
 
 ## 포맷과 검사
 
