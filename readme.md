@@ -77,7 +77,7 @@ DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로�
 
 | 경로                          | 권한   | 참고                                                                                      |
 | ----------------------------- | ------ | ----------------------------------------------------------------------------------------- |
-| `apps/store.yaml`             | 일반   | 카카오톡 재설치 확인 창 때문에 분리                                                       |
+| `apps/kakao.yaml`             | 일반   | 카카오톡 재설치 확인 창 때문에 분리                                                       |
 | `ai/ai.yaml`                  | 일반   | uv, Codex, Claude, Carapace. 기본 구성 적용 후 Node.js와 npm 필요                         |
 | `ai/comfy.yaml`               | 일반   | ComfyUI                                                                                   |
 | `dev/k8s.yaml`                | 일반   | kubectl, Helm, Kustomize                                                                  |
