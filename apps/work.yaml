@@ -13,32 +13,6 @@ resources:
       id: SlackTechnologies.Slack
       source: winget
 
-  - name: p4v
-    type: Microsoft.WinGet/Package
-    properties:
-      id: Perforce.P4V
-      source: winget
-
-  - name: P4Config
-    type: Microsoft.Windows/Registry
-    dependsOn:
-      - "[resourceId('Microsoft.WinGet/Package', 'p4v')]"
-    properties:
-      keyPath: HKCU\Software\Perforce\Environment
-      valueName: P4CONFIG
-      valueData:
-        String: .p4config
-
-  - name: P4Ignore
-    type: Microsoft.Windows/Registry
-    dependsOn:
-      - "[resourceId('Microsoft.WinGet/Package', 'p4v')]"
-    properties:
-      keyPath: HKCU\Software\Perforce\Environment
-      valueName: P4IGNORE
-      valueData:
-        String: .p4ignore
-
   - name: awscli
     type: Microsoft.WinGet/Package
     properties:

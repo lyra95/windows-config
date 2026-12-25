@@ -31,3 +31,10 @@ resources:
       - "[resourceId('Microsoft.DSC/Include', 'Apps')]"
     properties:
       configurationFile: ./apps/work.yaml
+
+  - name: Perforce
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Apps')]"
+    properties:
+      configurationFile: ./apps/p4.yaml
