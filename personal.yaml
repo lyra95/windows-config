@@ -14,14 +14,21 @@ resources:
     dependsOn:
       - "[resourceId('Microsoft.DSC/Include', 'Bootstrap')]"
     properties:
-      configurationFile: ./base/base.yaml
+      configurationFile: ./features/base/base.yaml
 
-  - name: Git
+  - name: Profile
     type: Microsoft.DSC/Include
     dependsOn:
       - "[resourceId('Microsoft.DSC/Include', 'Base')]"
     properties:
-      configurationFile: ./git/git.yaml
+      configurationFile: ./features/powershell/powershell.yaml
+
+  - name: Git
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Profile')]"
+    properties:
+      configurationFile: ./features/git/git.yaml
       parametersContent: |
         parameters:
           identity: home
@@ -29,13 +36,13 @@ resources:
   - name: Apps
     type: Microsoft.DSC/Include
     dependsOn:
-      - "[resourceId('Microsoft.DSC/Include', 'Base')]"
+      - "[resourceId('Microsoft.DSC/Include', 'Profile')]"
     properties:
-      configurationFile: ./apps/common.yaml
+      configurationFile: ./features/apps/common.yaml
 
   - name: AppsPersonal
     type: Microsoft.DSC/Include
     dependsOn:
       - "[resourceId('Microsoft.DSC/Include', 'Apps')]"
     properties:
-      configurationFile: ./apps/personal.yaml
+      configurationFile: ./features/apps/personal.yaml

@@ -7,7 +7,7 @@ Personal Windows dotfiles. No build, test suite, or CI. Preserve nearby Korean c
 Use native DSC v3 with `dsc config` from the repository root. The only exception is `bootstrap/winget.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7, DSC and OpenDsc.Resources. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for the file map, prerequisites and commands.
 
 - Run `bootstrap/system.yaml` elevated for the runtime and Developer Mode. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
-- Both user entry points include `bootstrap/dsc.yaml` before `base/base.yaml`, `git/git.yaml`, `apps/common.yaml` and the matching app list. Bootstrap, Base and Git scripts use the top-level `$env:DSC_CONFIG_ROOT`. They are not standalone entry points.
+- Both user entry points include `bootstrap/dsc.yaml` before `features/base/base.yaml`, `features/powershell/powershell.yaml`, `features/git/git.yaml`, `features/apps/common.yaml` and the matching app list. Bootstrap, Profile and Git scripts use the top-level `$env:DSC_CONFIG_ROOT`. They are not standalone entry points.
 - Keep optional configurations separate. Use `directives.securityContext` on the document to require elevated or restricted execution. This does not trigger UAC. Standalone optional documents resolve assets from their own directory.
 - Keep WSL and Hyper-V independent. Reboot manually before verification. Hyper-V requires firmware virtualization and a supported Windows edition. Do not create VMs or change the Podman provider.
 - Use `dsc config test -f .\personal.yaml` or the matching entry point to verify. Check nested `inDesiredState` as well as `hadErrors`. Do not run `set` just to validate edits.
@@ -27,15 +27,15 @@ On this build, native DISM succeeded from elevated Windows PowerShell (`C:\Windo
 
 ## Game setup
 
-Run `games/maplestory.yaml` as the normal user. Only `games/locale.yaml` needs elevation. Keep `-ErrorAction Stop` on `Set-WinSystemLocale` and verify after reboot with `dsc config test -f .\games\locale.yaml`.
+Run `features/games/maplestory.yaml` as the normal user. Only `features/games/locale.yaml` needs elevation. Keep `-ErrorAction Stop` on `Set-WinSystemLocale` and verify after reboot with `dsc config test -f .\features\games\locale.yaml`.
 
 ## Editing conventions
 
-- Keep `~/.gitconfig` a local regular file. `git/local-config.ps1` manages its includes for `~/.gitconfig-common` and `~/.gitconfig-user`. Keep host-specific credential providers out of the repository.
+- Keep `~/.gitconfig` a local regular file. `features/git/local-config.ps1` manages its includes for `~/.gitconfig-common` and `~/.gitconfig-user`. Keep host-specific credential providers out of the repository.
 
 - Follow [General Coding Style](docs/coding-style/general.md) for all code changes, including PowerShell embedded in DSC YAML.
 - Use `Microsoft.WinGet/Package`, `Microsoft.Windows/Registry`, `Microsoft.Windows/OptionalFeatureList` and `Microsoft.DSC/Include`. Use `Microsoft.DSC.Transitional/PowerShellScript` only when no existing resource or tool covers the task. Use resource-level `dependsOn` with DSC `resourceId()` expressions. Script tests return a Boolean. Keep set operations idempotent.
-- Use separate `OpenDsc.FileSystem/SymbolicLink` resources for `~/.gitconfig-common` and `~/.gitconfig-user`. Leave conflicting regular files in place. Preserve dynamic paths and backups for PowerShell profile and Podman links. Pass the Git identity explicitly from `personal.yaml` (home) or `work.yaml` (work). Register Carapace only for Claude in `base/profile.ps1` so other CLI completers stay intact.
+- Use separate `OpenDsc.FileSystem/SymbolicLink` resources for `~/.gitconfig-common` and `~/.gitconfig-user`. Leave conflicting regular files in place. Preserve dynamic paths and backups for PowerShell profile and Podman links. Pass the Git identity explicitly from `personal.yaml` (home) or `work.yaml` (work). Register Carapace only for Claude in `features/powershell/profile.ps1` so other CLI completers stay intact.
 - Check helpers under `Set-StrictMode -Version Latest`. Registry entries may lack properties such as DisplayName.
 - Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.
 - Run `make fmt` for treefmt and `make check` for static checks (`make lint` and `make validate`). After editing the profile, run `Reload` in the live PowerShell session. Use `make test CONFIG=personal.yaml` or the appropriate entry point for machine state checks. A mismatch returns a nonzero exit code.
@@ -50,4 +50,4 @@ make -n update
 make update
 ```
 
-Handles PowerShell Gallery modules, global npm packages (including Codex), and the installed NVIDIA App. `nvidia/nvidia.ps1` resolves the official x64/ARM64 download link, skips equal/newer versions, verifies the NVIDIA signature, and checks installer exit code and installed version. A changed page/link format fails explicitly; keep it synchronized with NVIDIA's download page. Update Podman CLI through Podman Desktop.
+Handles PowerShell Gallery modules, global npm packages (including Codex), and the installed NVIDIA App. `features/nvidia/nvidia.ps1` resolves the official x64/ARM64 download link, skips equal/newer versions, verifies the NVIDIA signature, and checks installer exit code and installed version. A changed page/link format fails explicitly; keep it synchronized with NVIDIA's download page. Update Podman CLI through Podman Desktop.

@@ -1,0 +1,37 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+resources:
+  - name: MyPsScripts
+    type: OpenDsc.FileSystem/Directory
+    properties:
+      path: "[path(envvar('USERPROFILE'), '.config', 'my-ps-scripts')]"
+
+  - name: fzf
+    type: Microsoft.WinGet/Package
+    properties:
+      id: junegunn.fzf
+      source: winget
+
+  - name: starship
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Starship.Starship
+      source: winget
+
+  - name: PSFzf
+    type: Microsoft.PowerShell.PSResourceGet/PSResourceList
+    properties:
+      repositoryName: PSGallery
+      trustedRepository: true
+      resources:
+        - name: PSFzf
+          version: "*"
+          scope: CurrentUser
+
+  - name: PowerShellProfile
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Profile -Mode Test
+      setScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Profile -Mode Set

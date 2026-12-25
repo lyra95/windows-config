@@ -32,10 +32,10 @@ $links = switch ($Name) {
         if ($LASTEXITCODE -ne 0 -or -not $profilePath) {
             throw '프로필 경로를 확인하지 못했습니다.'
         }
-        @{ path = $profilePath; target = "$root\base\profile.ps1" }
+        @{ path = $profilePath; target = "$root\features\powershell\profile.ps1" }
     }
     Docker {
-        $podman = & "$root\dev\find-podman.ps1"
+        $podman = & "$root\features\podman\find-podman.ps1"
         @{ path = "$HOME\.local\bin\docker.exe"; target = $podman }
     }
 }

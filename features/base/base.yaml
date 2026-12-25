@@ -6,12 +6,6 @@ resources:
     properties:
       directory: "[path(envvar('USERPROFILE'), '.local', 'bin')]"
 
-  # 파워쉘 프로필에서 로드할 스크립트 폴더 생성
-  - name: MyPsScripts
-    type: OpenDsc.FileSystem/Directory
-    properties:
-      path: "[path(envvar('USERPROFILE'), '.config', 'my-ps-scripts')]"
-
   - name: vscode
     type: Microsoft.WinGet/Package
     properties:
@@ -42,18 +36,6 @@ resources:
       id: ShiningLight.OpenSSL.Dev
       source: winget
 
-  - name: fzf
-    type: Microsoft.WinGet/Package
-    properties:
-      id: junegunn.fzf
-      source: winget
-
-  - name: starship
-    type: Microsoft.WinGet/Package
-    properties:
-      id: Starship.Starship
-      source: winget
-
   - name: jq
     type: Microsoft.WinGet/Package
     properties:
@@ -66,23 +48,11 @@ resources:
       id: MikeFarah.yq
       source: winget
 
-  # WinGet이 make.exe를 연결하므로 설치 경로를 PATH에 따로 등록할 필요가 없다.
   - name: GnuMake
     type: Microsoft.WinGet/Package
     properties:
       id: ezwinports.make
       source: winget
-
-  # PSResourceGet 1.3.1은 한 목록에서 일부 모듈이 누락돼도 성공으로 판정할 수 있어 분리한다.
-  - name: PSFzf
-    type: Microsoft.PowerShell.PSResourceGet/PSResourceList
-    properties:
-      repositoryName: PSGallery
-      trustedRepository: true
-      resources:
-        - name: PSFzf
-          version: "*"
-          scope: CurrentUser
 
   - name: PSScriptAnalyzer
     type: Microsoft.PowerShell.PSResourceGet/PSResourceList
@@ -93,11 +63,3 @@ resources:
         - name: PSScriptAnalyzer
           version: "*"
           scope: CurrentUser
-
-  - name: PowerShellProfile
-    type: Microsoft.DSC.Transitional/PowerShellScript
-    properties:
-      testScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Profile -Mode Test
-      setScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Profile -Mode Set

@@ -43,7 +43,7 @@ dsc config set -f .\bootstrap\system.yaml
 dsc config test -f .\bootstrap\system.yaml
 ```
 
-2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 구성 모두 `bootstrap/dsc.yaml`에서 lyra95 모듈들을 등록한 다음 `base/base.yaml`에서 `lyra95.Environment/UserPathEntry`로 사용자 PATH에 `~/.local/bin`을 추가한다. 기존 경로는 순서와 표기를 유지한다. 두 구성 모두 기본 셸, Git, 공통 앱을 포함한다. Git 사용자 정보는 `personal.yaml`이 `git/.home.gitconfig`를, `work.yaml`이 `git/.work.gitconfig`를 선택한다.
+2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 구성 모두 `bootstrap/dsc.yaml`에서 lyra95 모듈들을 등록한 다음 `features/base/base.yaml`에서 `lyra95.Environment/UserPathEntry`로 사용자 PATH에 `~/.local/bin`을 추가한다. 기존 경로는 순서와 표기를 유지한다. 이어 `features/powershell/powershell.yaml`에서 Starship, fzf, PSFzf를 설치하고 개인 스크립트 폴더를 만든 뒤 PowerShell 프로필을 연결한다. Git 사용자 정보는 `personal.yaml`이 `features/git/.home.gitconfig`를, `work.yaml`이 `features/git/.work.gitconfig`를 선택한다.
 
 ```powershell
 # 개인 PC
@@ -57,7 +57,7 @@ dsc config test -f .\work.yaml
 
 3. PATH와 프로필을 갱신하려면 터미널을 다시 연다. 검사 결과에서 `hadErrors`와 각 리소스의 `inDesiredState`를 함께 확인한다.
 
-`bootstrap/dsc.yaml`, `base/base.yaml`, `git/git.yaml`은 루트 구성에서 불러오는 파일이다. 스크립트는 `$env:DSC_CONFIG_ROOT`를 저장소 루트로 사용한다. 개별 패키지 설치 프로그램이 UAC 승인을 요청할 수 있다.
+`bootstrap/dsc.yaml`, `features/base/base.yaml`, `features/powershell/powershell.yaml`, `features/git/git.yaml`은 루트 구성에서 불러오는 파일이다. 스크립트는 `$env:DSC_CONFIG_ROOT`를 저장소 루트로 사용한다. 개별 패키지 설치 프로그램이 UAC 승인을 요청할 수 있다.
 
 ## 심볼릭 링크
 
@@ -68,48 +68,48 @@ OpenDSC가 `~/.gitconfig-common`과 `~/.gitconfig-user`를 연결한다. 링크 
 ## Git 설정
 
 `~/.gitconfig`는 일반 파일로 유지한다. Git이 자동으로 기록한 설정과 `git config --global`로 추가한 값은 이 PC에만 남는다.
-공통 설정은 `git/.gitconfig`에서, 사용자 정보는 `git/.home.gitconfig` 또는 `git/.work.gitconfig`에서 수정한다.
+공통 설정은 `features/git/.gitconfig`에서, 사용자 정보는 `features/git/.home.gitconfig` 또는 `features/git/.work.gitconfig`에서 수정한다.
 DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로컬 파일에 빠진 include만 추가한다.
 
 ## 선택 구성
 
 필요한 항목만 `dsc config set -f .\경로`로 실행한다. 상태 확인은 `set` 대신 `test`를 사용한다.
 
-| 경로                          | 권한   | 참고                                                                                      |
-| ----------------------------- | ------ | ----------------------------------------------------------------------------------------- |
-| `apps/kakao.yaml`             | 일반   | 카카오톡 재설치 확인 창 때문에 분리                                                       |
-| `ai/ai.yaml`                  | 일반   | uv, Codex, Claude, Carapace. 기본 구성 적용 후 Node.js와 npm 필요                         |
-| `ai/comfy.yaml`               | 일반   | ComfyUI                                                                                   |
-| `dev/k8s.yaml`                | 일반   | kubectl, Helm, Kustomize                                                                  |
-| `dev/rust-system.yaml`        | 관리자 | VS 2022 Build Tools, C++ 도구와 Windows SDK 설치. 업데이트는 Visual Studio Installer 사용 |
-| `dev/rust.yaml`               | 일반   | 빌드 도구 설치 후 Rustup 설치                                                             |
-| `virtualization/wsl.yaml`     | 관리자 | WSL 및 가상 머신 플랫폼. 필요시 재부팅                                                    |
-| `dev/podman.yaml`             | 일반   | WSL 준비 후 Desktop, CLI와 docker.exe 링크 설정                                           |
-| `virtualization/hyper-v.yaml` | 관리자 | 지원 에디션 및 펌웨어 가상화 필요. 적용 후 수동 재부팅                                    |
-| `nvidia/nvidia.yaml`          | 일반   | 호환 GPU에서 NVIDIA App 설치                                                              |
-| `games/maplestory.yaml`       | 일반   | 넥슨 플러그                                                                               |
-| `games/locale.yaml`           | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅                                  |
+| 경로                             | 권한   | 참고                                                                                      |
+| -------------------------------- | ------ | ----------------------------------------------------------------------------------------- |
+| `features/apps/kakao.yaml`       | 일반   | 카카오톡 재설치 확인 창 때문에 분리                                                       |
+| `features/ai/ai.yaml`            | 일반   | uv, Codex, Claude, Carapace. 기본 구성 적용 후 Node.js와 npm 필요                         |
+| `features/ai/comfy.yaml`         | 일반   | ComfyUI                                                                                   |
+| `features/k8s/k8s.yaml`          | 일반   | kubectl, Helm, Kustomize                                                                  |
+| `features/rust/rust-system.yaml` | 관리자 | VS 2022 Build Tools, C++ 도구와 Windows SDK 설치. 업데이트는 Visual Studio Installer 사용 |
+| `features/rust/rust.yaml`        | 일반   | 빌드 도구 설치 후 Rustup 설치                                                             |
+| `features/wsl/wsl.yaml`          | 관리자 | WSL 및 가상 머신 플랫폼. 필요시 재부팅                                                    |
+| `features/podman/podman.yaml`    | 일반   | WSL 준비 후 Desktop, CLI와 docker.exe 링크 설정                                           |
+| `features/hyper-v/hyper-v.yaml`  | 관리자 | 지원 에디션 및 펌웨어 가상화 필요. 적용 후 수동 재부팅                                    |
+| `features/nvidia/nvidia.yaml`    | 일반   | 호환 GPU에서 NVIDIA App 설치                                                              |
+| `features/games/maplestory.yaml` | 일반   | 넥슨 플러그                                                                               |
+| `features/games/locale.yaml`     | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅                                  |
 
 ## Rust 빌드 도구
 
-관리자 PowerShell 7에서 `dev/rust-system.yaml`을 적용한다. DSC 3.3의 `resourceDiscovery: duringDeployment`로 실행 중에 리소스를 검색하므로 같은 구성에서 PSGallery의 `Microsoft.VisualStudio.DSC` 모듈을 현재 사용자에게 설치하고 `VSComponents`를 사용한다.
+관리자 PowerShell 7에서 `features/rust/rust-system.yaml`을 적용한다. DSC 3.3의 `resourceDiscovery: duringDeployment`로 실행 중에 리소스를 검색하므로 같은 구성에서 PSGallery의 `Microsoft.VisualStudio.DSC` 모듈을 현재 사용자에게 설치하고 `VSComponents`를 사용한다.
 
 Visual Studio 2022 Build Tools 릴리스 채널에 C++ 워크로드, x86/x64 MSVC 도구와 Windows 11 SDK 26100을 지정한다. 설치 시 권장 구성 요소도 포함한다. Visual Studio Installer에서 재부팅을 요청하면 재부팅한 뒤 검사한다.
 
 ```powershell
-dsc config set -f .\dev\rust-system.yaml
-make test CONFIG=dev/rust-system.yaml
+dsc config set -f .\features\rust\rust-system.yaml
+make test CONFIG=features/rust/rust-system.yaml
 ```
 
 ## npm 전역 패키지
 
-`ai/ai.yaml`을 처음 실행하기 전에 `bootstrap/system.yaml`로 개발자 모드를 켜고 일반 PowerShell에서 `personal.yaml` 또는 `work.yaml`을 적용한다. 두 진입점이 기본 사용자 환경을 구성하기 전에 자동으로 불러오는 `bootstrap/dsc.yaml`이 `resources/lyra95.*` 디렉터리를 각각 PowerShell 7의 사용자 모듈 폴더에 심볼릭 링크로 연결한다. 같은 이름의 다른 모듈이나 링크는 덮어쓰지 않는다.
+`features/ai/ai.yaml`을 처음 실행하기 전에 `bootstrap/system.yaml`로 개발자 모드를 켜고 일반 PowerShell에서 `personal.yaml` 또는 `work.yaml`을 적용한다. 두 진입점이 기본 사용자 환경을 구성하기 전에 자동으로 불러오는 `bootstrap/dsc.yaml`이 `resources/lyra95.*` 디렉터리를 각각 PowerShell 7의 사용자 모듈 폴더에 심볼릭 링크로 연결한다. 같은 이름의 다른 모듈이나 링크는 덮어쓰지 않는다.
 
 `lyra95.Npm/NpmGlobalPackage`는 `name`으로 전역 설치 여부를 확인한다. 버전 갱신은 `make update-npm`에서 처리한다.
 
 ## Claude 자동완성
 
-`ai/ai.yaml` 적용 후 PowerShell을 다시 열면 `base/profile.ps1`에서 `carapace claude powershell`로 Claude 전용 자동완성을 등록한다. 명령과 옵션 후보는 Carapace 버전에 따라 달라진다. 1.8.6에서는 `--model`에 일부 별칭만 표시되고 `--prompt-suggestions`의 값 후보는 제공되지 않는다.
+`features/ai/ai.yaml` 적용 후 PowerShell을 다시 열면 `features/powershell/profile.ps1`에서 `carapace claude powershell`로 Claude 전용 자동완성을 등록한다. 명령과 옵션 후보는 Carapace 버전에 따라 달라진다. 1.8.6에서는 `--model`에 일부 별칭만 표시되고 `--prompt-suggestions`의 값 후보는 제공되지 않는다.
 
 ## 업데이트
 
@@ -147,7 +147,7 @@ make validate                     # DSC 문서와 리소스 속성, Include 경�
 make test                         # 현재 PC와 personal.yaml 비교
 make test CONFIG=work.yaml         # 회사 PC
 make test CONFIG=bootstrap/system.yaml       # 관리자 PowerShell
-treefmt .\base\profile.ps1         # 파일 하나만 포맷
+treefmt .\features\powershell\profile.ps1         # 파일 하나만 포맷
 ```
 
 PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋에서 한 줄 블록 예외를 끄고 후행 공백을 정리한다.
@@ -155,7 +155,7 @@ YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 
 `make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.
 `bootstrap/winget.yaml`은 `winget configure validate`로 검사하고 나머지는 설치된 DSC와 리소스의 스키마로 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
-PowerShell 어댑터는 속성 스키마를 제공하지 않아 `VSComponents`, `lyra95.Environment/UserPathEntry`, `lyra95.Npm/NpmGlobalPackage`는 문서 구조와 의존성만 정적으로 검사한다. 속성과 설치 상태는 각각 관리자 PowerShell에서 `make test CONFIG=dev/rust-system.yaml`, 일반 PowerShell에서 `make test CONFIG=personal.yaml`과 `make test CONFIG=ai/ai.yaml`로 확인한다.
+PowerShell 어댑터는 속성 스키마를 제공하지 않아 `VSComponents`, `lyra95.Environment/UserPathEntry`, `lyra95.Npm/NpmGlobalPackage`는 문서 구조와 의존성만 정적으로 검사한다. 속성과 설치 상태는 각각 관리자 PowerShell에서 `make test CONFIG=features/rust/rust-system.yaml`, 일반 PowerShell에서 `make test CONFIG=personal.yaml`과 `make test CONFIG=features/ai/ai.yaml`로 확인한다.
 `make test`는 실제로 `dsc config test`를 실행하며 오류가 있거나 목표 상태와 다른 리소스가 있으면 실패한다.
 
 ## 메모

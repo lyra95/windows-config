@@ -32,4 +32,4 @@ update-npm:
 	$(if $(shell where.exe npm.cmd 2>NUL),npm.cmd update --global,@echo npm.cmd가 없어 건너뜁니다.)
 
 update-nvidia:
-	$(PWSH) -File nvidia/nvidia.ps1 -Mode Update
+	$(PWSH) -File features/nvidia/nvidia.ps1 -Mode Update

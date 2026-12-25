@@ -34,6 +34,6 @@ resources:
       - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'PodmanCli')]"
     properties:
       testScript: |
-        & "$env:DSC_CONFIG_ROOT\..\scripts\link.ps1" -Name Docker -Mode Test
+        & "$env:DSC_CONFIG_ROOT\..\..\scripts\link.ps1" -Name Docker -Mode Test
       setScript: |
-        & "$env:DSC_CONFIG_ROOT\..\scripts\link.ps1" -Name Docker -Mode Set
+        & "$env:DSC_CONFIG_ROOT\..\..\scripts\link.ps1" -Name Docker -Mode Set
