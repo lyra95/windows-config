@@ -1,5 +1,6 @@
 # 개발자 모드를 먼저 켜고 일반 사용자로 실행
 param(
+    [ValidateSet('home', 'work')][string]$Identity,
     [Parameter(Mandatory)][ValidateSet('Profile', 'Git', 'Identity', 'Claude', 'Docker')][string]$Name,
     [Parameter(Mandatory)][ValidateSet('Test', 'Set')][string]$Mode
 )
@@ -18,8 +19,8 @@ switch ($Name) {
         $target = Join-Path $HOME '.gitconfig-common'
     }
     Identity {
-        $file = if (& "$root\git\is-work.ps1") { '.work.gitconfig' } else { '.home.gitconfig' }
-        $source = Join-Path $root "git\$file"
+        if (-not $Identity) { throw 'Git 사용자 정보를 선택하세요. home 또는 work' }
+        $source = Join-Path $root "git\.$Identity.gitconfig"
         $target = Join-Path $HOME '.gitconfig-user'
     }
     Docker {

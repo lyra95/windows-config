@@ -35,7 +35,7 @@ Run `games/maplestory.yaml` as the normal user. Only `games/locale.yaml` needs e
 
 - Follow [General Coding Style](docs/coding-style/general.md) for all code changes, including PowerShell embedded in DSC YAML.
 - Use `Microsoft.WinGet/Package`, `Microsoft.DSC.Transitional/PowerShellScript`, `Microsoft.Windows/OptionalFeatureList` and `Microsoft.DSC/Include`. Use resource-level `dependsOn` with DSC `resourceId()` expressions. Script tests return a Boolean. Keep set operations idempotent.
-- Preserve the targets managed by `scripts/link.ps1` in `base/`, `git/` and `ai/`. Git selects the work identity only for hostname SU-01119. Regenerate `ai/claude-completion.ps1` from `claude -h` when flags change and record the version.
+- Preserve the targets managed by `scripts/link.ps1` in `base/`, `git/` and `ai/`. Pass the Git identity explicitly from `personal.yaml` (home) or `work.yaml` (work). Regenerate `ai/claude-completion.ps1` from `claude -h` when flags change and record the version.
 - Check helpers under `Set-StrictMode -Version Latest`. Registry entries may lack properties such as DisplayName.
 - Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.
 - After editing the profile, run `make format` (PSScriptAnalyzer; GNU Make at `C:\Program Files (x86)\GnuWin32\bin`), then `Reload` in the live session.

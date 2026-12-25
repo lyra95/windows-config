@@ -1,5 +1,10 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 
+parameters:
+  identity:
+    type: string
+    allowedValues: [home, work]
+
 resources:
   - name: fork
     type: Microsoft.WinGet/Package
@@ -19,14 +24,16 @@ resources:
       id: GitHub.cli
       source: winget
 
-  # SU-01119는 회사용, 그 외 PC는 개인용 사용자 정보 사용
   - name: git-user
     type: Microsoft.DSC.Transitional/PowerShellScript
     properties:
+      input: "[parameters('identity')]"
       testScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Identity -Mode Test
+        param($identity)
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Identity -Identity $identity -Mode Test
       setScript: |
-        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Identity -Mode Set
+        param($identity)
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Identity -Identity $identity -Mode Set
 
   - name: git-common
     type: Microsoft.DSC.Transitional/PowerShellScript

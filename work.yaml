@@ -14,6 +14,9 @@ resources:
       - "[resourceId('Microsoft.DSC/Include', 'Base')]"
     properties:
       configurationFile: ./git/git.yaml
+      parametersContent: |
+        parameters:
+          identity: work
 
   - name: Apps
     type: Microsoft.DSC/Include

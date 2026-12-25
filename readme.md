@@ -24,7 +24,7 @@ dsc config set -f .\system.yaml
 dsc config test -f .\system.yaml
 ```
 
-2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 구성 모두 기본 셸, Git, 공통 앱을 포함한다. Git 사용자 정보는 기존대로 호스트명이 `SU-01119`이면 회사용을 선택한다.
+2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 구성 모두 기본 셸, Git, 공통 앱을 포함한다. Git 사용자 정보는 `personal.yaml`이 `git/.home.gitconfig`를, `work.yaml`이 `git/.work.gitconfig`를 선택한다.
 
 ```powershell
 # 개인 PC
