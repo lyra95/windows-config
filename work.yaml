@@ -60,3 +60,24 @@ resources:
       - "[resourceId('lyra95/Apps', 'Apps')]"
     properties:
       enableComfy: false
+
+  - name: Kubernetes
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Profile')]"
+    properties:
+      configurationFile: ./features/k8s/default.yaml
+
+  - name: Podman
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Profile')]"
+    properties:
+      configurationFile: ./features/podman/default.yaml
+
+  - name: Rust
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Profile')]"
+    properties:
+      configurationFile: ./features/rust/default.yaml

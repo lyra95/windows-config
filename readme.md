@@ -46,14 +46,20 @@ dsc resource list Microsoft.PowerShell.PSResourceGet/PSResourceList
 
 ## 적용 순서
 
-1. 관리자 PowerShell에서 공통 런타임과 개발자 모드를 설정한다. 개발자 모드는 일반 사용자로 심볼릭 링크를 만들 때 필요하다.
+1. PC에 맞는 시스템 구성을 관리자 PowerShell 7에서 적용한다. 두 구성 모두 공통 런타임과 개발자 모드, WSL, Hyper-V, Rust 빌드 도구를 준비한다. Hyper-V를 지원하는 Windows 에디션과 펌웨어 가상화가 필요하다. 개인 PC에서는 비유니코드 프로그램용 시스템 로캘도 한국어로 변경한다.
 
 ```powershell
-dsc config set -f .\bootstrap\system.yaml
-dsc config test -f .\bootstrap\system.yaml
+# 개인 PC. 회사 PC에서는 work.system.yaml을 사용한다.
+dsc config set -f .\personal.system.yaml
 ```
 
-2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 진입점 모두 Codex를 사용하므로 먼저 `node --version`과 `npm.cmd --version`이 동작하는지 확인한다. 두 구성 모두 `features/environment/default.yaml`에서 `lyra95.Environment/UserPathEntry`로 사용자 PATH에 `~/.local/bin`을 추가한다. 기존 경로는 순서와 표기를 유지한다. 이어 `features/powershell/default.yaml`에서 Starship, fzf, PSFzf를 설치하고 개인 스크립트 폴더를 만든 뒤 PowerShell 프로필을 연결한다.
+2. Windows 기능이나 시스템 로캘이 변경되면 수동으로 재부팅한다. 관리자 PowerShell에서 같은 시스템 구성을 검사한다.
+
+```powershell
+dsc config test -f .\personal.system.yaml
+```
+
+3. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 진입점 모두 Codex를 사용하므로 먼저 `node --version`과 `npm.cmd --version`이 동작하는지 확인한다. 두 구성 모두 `features/environment/default.yaml`에서 `lyra95.Environment/UserPathEntry`로 사용자 PATH에 `~/.local/bin`을 추가한다. 기존 경로는 순서와 표기를 유지한다. 이어 `features/powershell/default.yaml`에서 Starship, fzf, PSFzf를 설치하고 개인 스크립트 폴더를 만든 뒤 PowerShell 프로필을 연결한다.
 
 ```powershell
 # 직접 dsc를 실행하는 PowerShell 7 콘솔에서 설정한다. make test는 자동으로 설정한다.
@@ -70,7 +76,7 @@ dsc config set -f .\work.yaml
 dsc config test -f .\work.yaml
 ```
 
-3. PATH와 프로필을 갱신하려면 터미널을 다시 연다. 검사 결과에서 `hadErrors`와 각 리소스의 `inDesiredState`를 함께 확인한다.
+4. PATH와 프로필을 갱신하려면 터미널을 다시 연다. 검사 결과에서 `hadErrors`와 각 리소스의 `inDesiredState`를 함께 확인한다.
 
 DSC는 `DSC_RESOURCE_PATH`에서 `*.dsc.adaptedResource.json`을 찾아 매니페스트의 상대 경로로 `resources/lyra95.*` 모듈을 로드한다. 사용자 모듈 폴더에 링크를 만들거나 `PSModulePath`를 수정할 필요가 없다.
 
@@ -100,24 +106,20 @@ DSC가 각각 `~/.common.gitconfig`과 프로필별 파일(`~/.home.gitconfig` �
 `lyra95.Git/GitConfigSet`은 `~/.gitconfig`의 지정한 키를 `value` 배열 순서대로 교체한다. 값이 하나여도 배열로 선언한다. 심볼릭 링크인 `~/.gitconfig`는 수정하지 않는다.
 `include.path`에는 공통 설정과 선택한 프로필만 남는다. 직접 추가한 다른 `include.path`도 제거되며 다른 키는 유지된다.
 
-## 선택 구성
+## 환경별 진입점
 
-필요한 항목만 `dsc config set -f .\경로`로 실행한다. 상태 확인은 `set` 대신 `test`를 사용한다.
+각 PC에서 관리자 구성과 일반 사용자 구성을 순서대로 한 쌍만 실행한다. DSC가 리소스별로 권한 상승을 요청할 수 있을 때까지 진입점을 분리한다.
 
-| 경로                            | 권한   | 참고                                                                                      |
-| ------------------------------- | ------ | ----------------------------------------------------------------------------------------- |
-| `features/k8s/default.yaml`     | 일반   | kubectl, Helm, Kustomize                                                                  |
-| `features/rust/system.yaml`     | 관리자 | VS 2022 Build Tools, C++ 도구와 Windows SDK 설치. 업데이트는 Visual Studio Installer 사용 |
-| `features/rust/default.yaml`    | 일반   | 빌드 도구 설치 후 Rustup 설치                                                             |
-| `features/wsl/default.yaml`     | 관리자 | WSL 및 가상 머신 플랫폼. 필요시 재부팅                                                    |
-| `features/podman/default.yaml`  | 일반   | WSL 준비 후 WinGet으로 CLI와 Desktop 설치 및 docker.exe 링크 설정                         |
-| `features/hyper-v/default.yaml` | 관리자 | 지원 에디션 및 펌웨어 가상화 필요. 적용 후 수동 재부팅                                    |
-| `features/games/default.yaml`   | 일반   | 넥슨 플러그                                                                               |
-| `features/games/locale.yaml`    | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅                                  |
+| 환경 | 관리자                 | 일반 사용자     |
+| ---- | ---------------------- | --------------- |
+| 개인 | `personal.system.yaml` | `personal.yaml` |
+| 회사 | `work.system.yaml`     | `work.yaml`     |
+
+두 환경 모두 일반 사용자 구성에서 kubectl, Helm, Kustomize, Podman CLI와 Desktop, Rustup을 설치한다. Podman은 WSL을 사용하며 `docker.exe`를 Podman CLI에 연결한다. 개인 PC에서는 넥슨 플러그와 ComfyUI를, 회사 PC에서는 Perforce를 추가한다.
 
 ## Rust 빌드 도구
 
-관리자 PowerShell 7에서 `features/rust/system.yaml`을 적용한다. DSC의 `resourceDiscovery: duringDeployment`로 실행 중에 리소스를 검색하므로 같은 구성에서 PSGallery의 `Microsoft.VisualStudio.DSC` 모듈을 현재 사용자에게 설치하고 `VSComponents`를 사용한다.
+두 관리자 진입점은 `features/rust/system.yaml`을 포함한다. 빌드 도구만 별도로 적용할 때는 아래 명령을 관리자 PowerShell 7에서 실행한다. DSC의 `resourceDiscovery: duringDeployment`로 실행 중에 리소스를 검색하므로 같은 구성에서 PSGallery의 `Microsoft.VisualStudio.DSC` 모듈을 현재 사용자에게 설치하고 `VSComponents`를 사용한다.
 
 Visual Studio 2022 Build Tools 릴리스 채널에 C++ 워크로드, x86/x64 MSVC 도구와 Windows 11 SDK 26100을 지정한다. 설치 시 권장 구성 요소도 포함한다. Visual Studio Installer에서 재부팅을 요청하면 재부팅한 뒤 검사한다.
 
@@ -172,7 +174,8 @@ make lint                         # YAML 문법과 PowerShell 정적 분석
 make validate                     # DSC 문서와 리소스 속성, Include 경로, dependsOn 검사
 make test                         # 현재 PC와 personal.yaml 비교
 make test CONFIG=work.yaml         # 회사 PC
-make test CONFIG=bootstrap/system.yaml       # 관리자 PowerShell
+make test CONFIG=personal.system.yaml # 개인 PC 관리자 PowerShell
+make test CONFIG=work.system.yaml     # 회사 PC 관리자 PowerShell
 treefmt .\features\powershell\profile.ps1         # 파일 하나만 포맷
 ```
 

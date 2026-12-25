@@ -1,0 +1,39 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+# TODO: DSC가 필요한 리소스만 선택적으로 관리자 권한으로 실행할 수 있게 되면 일반 사용자 진입점에 통합한다.
+directives:
+  securityContext: elevated
+  resourceDiscovery: duringDeployment
+
+resources:
+  - name: Bootstrap
+    type: Microsoft.DSC/Include
+    properties:
+      configurationFile: ./bootstrap/system.yaml
+
+  - name: WSL
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Bootstrap')]"
+    properties:
+      configurationFile: ./features/wsl/default.yaml
+
+  - name: HyperV
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Bootstrap')]"
+    properties:
+      configurationFile: ./features/hyper-v/default.yaml
+
+  - name: RustBuildTools
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Bootstrap')]"
+    properties:
+      configurationFile: ./features/rust/system.yaml
+
+  - name: GameLocale
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Bootstrap')]"
+    properties:
+      configurationFile: ./features/games/locale.yaml

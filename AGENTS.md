@@ -6,9 +6,9 @@ Personal Windows dotfiles. No build, test suite, or CI. Preserve nearby Korean c
 
 Use native DSC 3.4.0-preview.5 with `dsc config` from the repository root. The only exception is `bootstrap/winget.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7 and DSC. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for the file map, prerequisites and commands.
 
-- Run `bootstrap/system.yaml` elevated for the runtime and Developer Mode. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
+- Run the matching `personal.system.yaml` or `work.system.yaml` elevated for bootstrap, WSL, Hyper-V and Rust build tools. Only personal also configures the Korean system locale. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
 - Both user entry points load bootstrap before the common user environment. Pass the entry point profile (personal or work) to `lyra95/Apps` and `lyra95/Git`. Keep app selection and Git identity mapping inside the respective resources. Use `default.yaml` for ordinary features and `default.dsc.configResource.yaml` for configuration resources. Make discovers resource directories under `features/*` and `resources/*` for `DSC_RESOURCE_PATH`. For direct DSC commands follow `readme.md`. Configuration resources resolve relative paths from their own directory. Bootstrap and profile scripts use the repository root.
-- Keep optional configurations separate. Use `directives.securityContext` on the document to require elevated or restricted execution. This does not trigger UAC. Standalone optional documents resolve assets from their own directory.
+- Keep elevated features in the system entry points until DSC supports selective elevation. Use `directives.securityContext` on the document to require elevated or restricted execution. This does not trigger UAC. Include Kubernetes, Podman and Rustup in both user profiles.
 - Keep WSL and Hyper-V independent. Reboot manually before verification. Hyper-V requires firmware virtualization and a supported Windows edition. Do not create VMs or change the Podman provider.
 - Use `dsc config test -f .\personal.yaml` or the matching entry point to verify. Check nested `inDesiredState` as well as `hadErrors`. Do not run `set` just to validate edits.
 
@@ -27,7 +27,7 @@ On this build, native DISM succeeded from elevated Windows PowerShell (`C:\Windo
 
 ## Game setup
 
-Run `features/games/default.yaml` as the normal user. Only `features/games/locale.yaml` needs elevation. Keep `-ErrorAction Stop` on `Set-WinSystemLocale` and verify after reboot with `dsc config test -f .\features\games\locale.yaml`.
+Include `features/games/default.yaml` only in `personal.yaml` and `features/games/locale.yaml` only in `personal.system.yaml`. Keep `-ErrorAction Stop` on `Set-WinSystemLocale` and verify after reboot with `dsc config test -f .\features\games\locale.yaml`.
 
 ## Editing conventions
 
