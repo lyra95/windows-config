@@ -1,0 +1,28 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+directives:
+  securityContext: elevated
+
+resources:
+  - name: Microsoft.WSL
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Microsoft.WSL
+      source: winget
+
+  - name: EnableWSLFeature
+    type: Microsoft.Windows/OptionalFeatureList
+    dependsOn:
+      - "[resourceId('Microsoft.WinGet/Package', 'Microsoft.WSL')]"
+    properties:
+      features:
+        - featureName: Microsoft-Windows-Subsystem-Linux
+          state: Installed
+
+  - name: EnableVirtualMachinePlatform
+    type: Microsoft.Windows/OptionalFeatureList
+    dependsOn:
+      - "[resourceId('Microsoft.WinGet/Package', 'Microsoft.WSL')]"
+    properties:
+      features:
+        - featureName: VirtualMachinePlatform
+          state: Installed

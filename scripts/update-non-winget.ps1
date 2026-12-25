@@ -18,11 +18,7 @@ function Invoke-UpdateStep {
 
     Write-Host "`n==> $Name" -ForegroundColor Cyan
     try {
-        $global:LASTEXITCODE = 0
         & $Action
-        if ($LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) {
-            throw "프로세스가 종료 코드 $LASTEXITCODE 을(를) 반환했습니다."
-        }
     }
     catch {
         $failures.Add("${Name}: $($_.Exception.Message)")
@@ -45,15 +41,18 @@ else {
     Write-Host 'PowerShell module updater not found; skipping.' -ForegroundColor DarkGray
 }
 
-# ai.yaml installs @openai/codex as a global npm package.
+# ai/ai.yaml에서 전역으로 설치한 Codex 포함
 if (Get-Command npm -ErrorAction SilentlyContinue) {
-    Invoke-UpdateStep 'Global npm packages' { npm update --global }
+    Invoke-UpdateStep 'Global npm packages' {
+        npm update --global
+        if ($LASTEXITCODE -ne 0) { throw "npm 업데이트 실패 (exit $LASTEXITCODE)" }
+    }
 }
 
 # nvidia.yaml과 같은 공식 다운로드 링크/버전 확인 로직 사용. 미설치 앱은 추가하지 않음.
-$nvidiaScript = Join-Path $PSScriptRoot 'nvidia.ps1'
+$nvidiaScript = Join-Path $PSScriptRoot '..\nvidia\nvidia.ps1'
 Invoke-UpdateStep 'NVIDIA App' {
-    if ((& $nvidiaScript -Mode Get).Result) {
+    if (& $nvidiaScript -Mode Get) {
         & $nvidiaScript -Mode Set
     }
 }

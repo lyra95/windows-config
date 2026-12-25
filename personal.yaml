@@ -1,0 +1,30 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+directives:
+  securityContext: restricted
+
+resources:
+  - name: Base
+    type: Microsoft.DSC/Include
+    properties:
+      configurationFile: ./base/base.yaml
+
+  - name: Git
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Base')]"
+    properties:
+      configurationFile: ./git/git.yaml
+
+  - name: Apps
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Base')]"
+    properties:
+      configurationFile: ./apps/common.yaml
+
+  - name: AppsPersonal
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Apps')]"
+    properties:
+      configurationFile: ./apps/personal.yaml

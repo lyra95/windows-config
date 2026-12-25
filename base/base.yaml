@@ -1,0 +1,124 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+
+resources:
+  # $HOME\.local\bin 경로를 사용자 PATH에 추가
+  - name: local-bin
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        & "$env:DSC_CONFIG_ROOT\base\user-path.ps1" -Mode Test -Directory "$HOME\.local\bin"
+      setScript: |
+        & "$env:DSC_CONFIG_ROOT\base\user-path.ps1" -Mode Set -Directory "$HOME\.local\bin"
+
+  # 파워쉘 프로필에서 로드할 스크립트 폴더 생성
+  - name: my-ps-scripts
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        return Test-Path -Path "$HOME\.config\my-ps-scripts" -PathType Container
+      setScript: |
+        $null = New-Item -ItemType Directory -Force -Path "$HOME\.config\my-ps-scripts"
+
+  - name: vscode
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Microsoft.VisualStudioCode
+      source: winget
+
+  - name: powershell
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Microsoft.PowerShell
+      source: winget
+
+  - name: windows-terminal
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Microsoft.WindowsTerminal
+      source: winget
+
+  - name: jetbrains-mono-nerd-font
+    type: Microsoft.WinGet/Package
+    properties:
+      id: DEVCOM.JetBrainsMonoNerdFont
+      source: winget
+
+  - name: firefox
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Mozilla.Firefox
+      source: winget
+
+  - name: openssl
+    type: Microsoft.WinGet/Package
+    properties:
+      id: ShiningLight.OpenSSL.Dev
+      source: winget
+
+  - name: fzf
+    type: Microsoft.WinGet/Package
+    properties:
+      id: junegunn.fzf
+      source: winget
+
+  - name: starship
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Starship.Starship
+      source: winget
+
+  - name: jq
+    type: Microsoft.WinGet/Package
+    properties:
+      id: jqlang.jq
+      source: winget
+
+  - name: yq
+    type: Microsoft.WinGet/Package
+    properties:
+      id: MikeFarah.yq
+      source: winget
+
+  - name: gnu-make
+    type: Microsoft.WinGet/Package
+    properties:
+      id: GnuWin32.Make
+      source: winget
+
+  - name: register-gnu-make
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    dependsOn:
+      - "[resourceId('Microsoft.WinGet/Package', 'gnu-make')]"
+    properties:
+      testScript: |
+        & "$env:DSC_CONFIG_ROOT\base\user-path.ps1" -Mode Test -Directory 'C:\Program Files (x86)\GnuWin32\bin'
+      setScript: |
+        & "$env:DSC_CONFIG_ROOT\base\user-path.ps1" -Mode Set -Directory 'C:\Program Files (x86)\GnuWin32\bin'
+
+  - name: psfzf
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        $modules = Get-Module -ListAvailable -Name PSFzf
+        return $null -ne $modules
+      setScript: |
+        if (-not (Get-Module -ListAvailable -Name PSFzf)) { Install-Module -Name PSFzf -Scope CurrentUser -Repository PSGallery -Force }
+
+  - name: PSScriptAnalyzer
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        $modules = Get-Module -ListAvailable -Name PSScriptAnalyzer
+        return $null -ne $modules
+      setScript: |
+        if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) { Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Repository PSGallery -Force }
+
+  - name: powershell-profile
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    dependsOn:
+      - "[resourceId('Microsoft.WinGet/Package', 'powershell')]"
+    properties:
+      testScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Profile -Mode Test
+      setScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Profile -Mode Set

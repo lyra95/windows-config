@@ -1,0 +1,20 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+
+resources:
+  - name: kubectl
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Kubernetes.kubectl
+      source: winget
+
+  - name: helm
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Helm.Helm
+      source: winget
+
+  - name: kustomize
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Kubernetes.kustomize
+      source: winget

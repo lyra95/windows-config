@@ -1,0 +1,44 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+
+resources:
+  - name: 1password
+    type: Microsoft.WinGet/Package
+    properties:
+      id: AgileBits.1Password
+      source: winget
+
+  - name: 1password-cli
+    type: Microsoft.WinGet/Package
+    properties:
+      id: AgileBits.1Password.CLI
+      source: winget
+
+  - name: spotify
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Spotify.Spotify
+      source: winget
+
+  - name: pdf
+    type: Microsoft.WinGet/Package
+    properties:
+      id: SumatraPDF.SumatraPDF
+      source: winget
+
+  - name: tailscale
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Tailscale.Tailscale
+      source: winget
+
+  - name: anki
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Anki.Anki
+      source: winget
+
+  - name: space-sniffer
+    type: Microsoft.WinGet/Package
+    properties:
+      id: UderzoSoftware.SpaceSniffer
+      source: winget

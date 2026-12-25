@@ -1,0 +1,46 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+directives:
+  securityContext: restricted
+
+resources:
+  - name: uv
+    type: Microsoft.WinGet/Package
+    properties:
+      id: astral-sh.uv
+      source: winget
+
+  - name: codex-cli-npm
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        $cmd = Get-Command codex -ErrorAction SilentlyContinue
+        if ($null -eq $cmd) { return $false }
+        codex --version *> $null
+        return ($LASTEXITCODE -eq 0)
+      setScript: |
+        if (Get-Command codex -ErrorAction SilentlyContinue) {
+          codex --version *> $null
+          if ($LASTEXITCODE -eq 0) { return }
+        }
+        npm install --global @openai/codex | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Codex 설치 실패 (exit $LASTEXITCODE)" }
+
+  - name: claude
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Anthropic.Claude
+      source: winget
+
+  - name: claude-cli
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Anthropic.ClaudeCode
+      source: winget
+
+  - name: claude-completion
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        & "$env:DSC_CONFIG_ROOT\..\scripts\link.ps1" -Name Claude -Mode Test
+      setScript: |
+        & "$env:DSC_CONFIG_ROOT\..\scripts\link.ps1" -Name Claude -Mode Set

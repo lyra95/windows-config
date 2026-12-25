@@ -1,0 +1,50 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+
+resources:
+  - name: fork
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Fork.Fork
+      source: winget
+
+  - name: git
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Git.Git
+      source: winget
+
+  - name: github-cli
+    type: Microsoft.WinGet/Package
+    properties:
+      id: GitHub.cli
+      source: winget
+
+  # SU-01119는 회사용, 그 외 PC는 개인용 사용자 정보 사용
+  - name: git-user
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Identity -Mode Test
+      setScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Identity -Mode Set
+
+  - name: git-common
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Git -Mode Test
+      setScript: |
+        & "$env:DSC_CONFIG_ROOT\scripts\link.ps1" -Name Git -Mode Set
+
+  # Git이 자동으로 기록하는 설정은 사용자 홈의 일반 파일에 보관
+  - name: gitconfig
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    dependsOn:
+      - "[resourceId('Microsoft.WinGet/Package', 'git')]"
+      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'git-common')]"
+      - "[resourceId('Microsoft.DSC.Transitional/PowerShellScript', 'git-user')]"
+    properties:
+      testScript: |
+        & "$env:DSC_CONFIG_ROOT\git\local-config.ps1" -Mode Test
+      setScript: |
+        & "$env:DSC_CONFIG_ROOT\git\local-config.ps1" -Mode Set

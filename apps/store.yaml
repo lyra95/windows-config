@@ -1,0 +1,9 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+
+resources:
+  # 매번 재설치 여부를 물어봐서 별도 실행
+  - name: kakaotalk
+    type: Microsoft.WinGet/Package
+    properties:
+      id: XP9K178L5G0JQ0
+      source: msstore

@@ -1,2 +1,87 @@
- - 간단한 interactive wrapper 스크립트 만들기
- - vs code 따로 빼내기
+# Windows 설정
+
+저장소 루트에서 DSC v3의 `dsc config`로 실행한다. WinGet은 패키지 설치에 사용한다.
+
+## 준비
+
+- PowerShell 7, WinGet, Microsoft DSC가 필요하다. 검사 환경은 WinGet 1.30.320, DSC 3.3.0이다.
+- 새 PC에서는 Visual C++ x64 런타임이 없으면 먼저 설치한다. DSC의 PowerShell 스크립트는 `pwsh`를 사용하므로 PowerShell 7도 미리 설치하고 터미널을 다시 연다.
+- DSC 설치 파일은 [공식 릴리스](https://github.com/PowerShell/DSC/releases)에서 Windows용 MSIX 번들을 선택한다.
+
+```powershell
+winget install --id Microsoft.VCRedist.2015+.x64 --exact --source winget --scope machine
+winget install --id Microsoft.PowerShell --exact --source winget
+dsc --version
+dsc resource list Microsoft.WinGet/Package
+```
+
+## 적용 순서
+
+1. 관리자 PowerShell에서 공통 런타임과 개발자 모드를 설정한다. 개발자 모드는 일반 사용자로 심볼릭 링크를 만들 때 필요하다.
+
+```powershell
+dsc config set -f .\system.yaml
+dsc config test -f .\system.yaml
+```
+
+2. 일반 사용자 PowerShell에서 PC에 맞는 구성 하나를 적용한다. 두 구성 모두 기본 셸, Git, 공통 앱을 포함한다. Git 사용자 정보는 기존대로 호스트명이 `SU-01119`이면 회사용을 선택한다.
+
+```powershell
+# 개인 PC
+dsc config set -f .\personal.yaml
+dsc config test -f .\personal.yaml
+
+# 회사 PC
+dsc config set -f .\work.yaml
+dsc config test -f .\work.yaml
+```
+
+3. PATH와 프로필을 갱신하려면 터미널을 다시 연다. 검사 결과에서 `hadErrors`와 각 리소스의 `inDesiredState`를 함께 확인한다.
+
+`base/base.yaml`, `git/git.yaml`은 루트 구성에서 불러오는 파일이다. 스크립트는 `$env:DSC_CONFIG_ROOT`를 저장소 루트로 사용한다. 개별 패키지 설치 프로그램이 UAC 승인을 요청할 수 있다.
+
+## Git 설정
+
+`~/.gitconfig`는 일반 파일로 유지한다. Git이 자동으로 기록한 설정과 `git config --global`로 추가한 값은 이 PC에만 남는다.
+공통 설정은 `git/.gitconfig`에서, 사용자 정보는 `git/.home.gitconfig` 또는 `git/.work.gitconfig`에서 수정한다.
+DSC가 각각 `~/.gitconfig-common`과 `~/.gitconfig-user`로 연결하고 로컬 파일에 빠진 include만 추가한다.
+
+## 선택 구성
+
+필요한 항목만 `dsc config set -f .\경로`로 실행한다. 상태 확인은 `set` 대신 `test`를 사용한다.
+
+| 경로 | 권한 | 참고 |
+| --- | --- | --- |
+| `apps/store.yaml` | 일반 | 카카오톡 재설치 확인 창 때문에 분리 |
+| `ai/ai.yaml` | 일반 | uv, Codex, Claude. Node.js와 npm 필요 |
+| `ai/comfy.yaml` | 일반 | ComfyUI |
+| `dev/k8s.yaml` | 일반 | kubectl, Helm, Kustomize |
+| `dev/rust-system.yaml` | 관리자 | VS 2022 Build Tools, C++ 도구와 Windows SDK 설치. 업데이트는 Visual Studio Installer 사용 |
+| `dev/rust.yaml` | 일반 | 빌드 도구 설치 후 Rustup 설치 |
+| `virtualization/wsl.yaml` | 관리자 | WSL 및 가상 머신 플랫폼. 필요시 재부팅 |
+| `dev/podman.yaml` | 일반 | WSL 준비 후 Desktop, CLI와 docker.exe 링크 설정 |
+| `virtualization/hyper-v.yaml` | 관리자 | 지원 에디션 및 펌웨어 가상화 필요. 적용 후 수동 재부팅 |
+| `nvidia/nvidia.yaml` | 일반 | 호환 GPU에서 NVIDIA App 설치 |
+| `games/maplestory.yaml` | 일반 | 넥슨 플러그 |
+| `games/locale.yaml` | 관리자 | 비유니코드 프로그램용 한국어 시스템 로캘. 적용 후 재부팅 |
+
+## 업데이트
+
+```powershell
+pwsh -File .\scripts\update-non-winget.ps1 -WhatIf
+pwsh -File .\scripts\update-non-winget.ps1
+```
+
+PowerShell 모듈, 전역 npm 패키지와 기존 NVIDIA App을 업데이트한다. Podman CLI는 Desktop에서 업데이트한다.
+
+## 메모
+
+- [기타 설정](docs/settings.md)
+- VS Code Dev Containers에서 Podman을 쓰려면 `"dev.containers.dockerPath": "podman"`을 설정한다.
+- Podman 머신 저장 경로는 [관련 이슈](https://github.com/containers/podman/issues/13984)를 참고한다. 초기화 전에 `%USERPROFILE%\.local\share\containers\podman\machine\wsl\wsldist`에 원하는 디스크로 연결되는 정션을 만들 수 있다.
+- GNU 툴체인도 필요하면 `rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --component clippy`를 실행한다.
+
+## TODO
+
+- 간단한 interactive wrapper 스크립트 만들기
+- VS Code 따로 빼내기

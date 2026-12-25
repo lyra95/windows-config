@@ -1,0 +1,14 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+directives:
+  securityContext: elevated
+
+resources:
+  - name: SetSystemLocaleToKoKR
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        return (Get-WinSystemLocale -ErrorAction Stop).Name -eq 'ko-KR'
+      setScript: |
+        if ((Get-WinSystemLocale -ErrorAction Stop).Name -eq 'ko-KR') { return }
+        Set-WinSystemLocale -SystemLocale 'ko-KR' -ErrorAction Stop
+        Write-Warning '시스템 로캘 변경을 완료하려면 Windows를 재부팅하세요.'

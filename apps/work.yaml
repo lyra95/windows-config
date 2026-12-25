@@ -1,0 +1,62 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+
+resources:
+  - name: jetbrains
+    type: Microsoft.WinGet/Package
+    properties:
+      id: JetBrains.Toolbox
+      source: winget
+
+  - name: slack
+    type: Microsoft.WinGet/Package
+    properties:
+      id: SlackTechnologies.Slack
+      source: winget
+
+  - name: p4v
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Perforce.P4V
+      source: winget
+
+  - name: p4-settings
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    dependsOn:
+      - "[resourceId('Microsoft.WinGet/Package', 'p4v')]"
+    properties:
+      testScript: |
+        $settings = Get-ItemProperty -LiteralPath 'HKCU:\Software\Perforce\Environment' -ErrorAction SilentlyContinue
+        if ($null -eq $settings) { return $false }
+        foreach ($name in @('P4CONFIG', 'P4IGNORE')) {
+          if ($null -eq $settings.PSObject.Properties[$name]) { return $false }
+        }
+        return [bool]($settings.P4CONFIG -eq '.p4config' -and $settings.P4IGNORE -eq '.p4ignore')
+      setScript: |
+        $p4 = Get-Command p4 -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
+        # 설치 직후에는 현재 프로세스의 PATH가 갱신되지 않을 수 있음
+        if (-not $p4) {
+          $p4 = Join-Path $env:ProgramFiles 'Perforce\p4.exe'
+        }
+        if (-not (Test-Path -LiteralPath $p4 -PathType Leaf)) { throw 'p4.exe를 찾을 수 없습니다' }
+        & $p4 set P4CONFIG=.p4config
+        if ($LASTEXITCODE -ne 0) { throw "P4CONFIG 설정 실패 (exit $LASTEXITCODE)" }
+        & $p4 set P4IGNORE=.p4ignore
+        if ($LASTEXITCODE -ne 0) { throw "P4IGNORE 설정 실패 (exit $LASTEXITCODE)" }
+
+  - name: awscli
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Amazon.AWSCLI
+      source: winget
+
+  - name: pulumi
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Pulumi.Pulumi
+      source: winget
+
+  - name: unity-hub
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Unity.UnityHub
+      source: winget

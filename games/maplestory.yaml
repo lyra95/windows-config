@@ -1,0 +1,10 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+directives:
+  securityContext: restricted
+
+resources:
+  - name: nexon-plug
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Nexon.NexonPlug
+      source: winget

@@ -1,0 +1,22 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+directives:
+  securityContext: elevated
+
+resources:
+  - name: visual-cpp-runtime
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Microsoft.VCRedist.2015+.x64
+      source: winget
+      useLatest: true
+
+  - name: DeveloperMode
+    type: Microsoft.DSC.Transitional/PowerShellScript
+    properties:
+      testScript: |
+        $path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
+        return (Get-ItemPropertyValue $path AllowDevelopmentWithoutDevLicense -ErrorAction SilentlyContinue) -eq 1
+      setScript: |
+        $path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
+        if (-not (Test-Path $path)) { $null = New-Item $path }
+        $null = New-ItemProperty $path AllowDevelopmentWithoutDevLicense -PropertyType DWord -Value 1 -Force

@@ -2,7 +2,7 @@ $PSDefaultParameterValues['*:Encoding'] = 'utf8'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 [Console]::InputEncoding = [System.Text.Encoding]::UTF8
 
-# startship
+# Starship
 Invoke-Expression (@(&starship init powershell --print-full-init) -join "`n")
 
 # file listup: Ctrl+t
@@ -48,16 +48,16 @@ Set-PSReadLineOption -HistoryNoDuplicates:$True
 function Invoke-ExpressionGlobal {
     param([string]$Script)
 
-    $beforeVars = Get-Variable -Scope Global | Select-Object -ExpandProperty Name
-    $beforeFuncs = Get-ChildItem function: | Select-Object -ExpandProperty Name
+    $existingVariables = Get-Variable -Scope Global | Select-Object -ExpandProperty Name
+    $existingFunctions = Get-ChildItem function: | Select-Object -ExpandProperty Name
 
     Invoke-Expression $Script
 
-    Get-Variable | Where-Object { $_.Name -notin $beforeVars } | ForEach-Object {
+    Get-Variable | Where-Object { $_.Name -notin $existingVariables } | ForEach-Object {
         Set-Variable -Name $_.Name -Value $_.Value -Scope Global
     }
 
-    Get-ChildItem function: | Where-Object { $_.Name -notin $beforeFuncs } | ForEach-Object {
+    Get-ChildItem function: | Where-Object { $_.Name -notin $existingFunctions } | ForEach-Object {
         Set-Item "function:global:$($_.Name)" -Value $_.ScriptBlock
     }
 }
@@ -93,77 +93,70 @@ if (Get-Command kubectl -ErrorAction SilentlyContinue) {
     }
 }
 
+function global:Set-Writable($Path) {
+    $file = if ($Path -is [IO.FileInfo]) { $Path } else { Get-Item -LiteralPath $Path -ErrorAction Stop }
+    if ($file.IsReadOnly) { $file.IsReadOnly = $false }
+}
+
+# 파일 내용은 다시 인코딩하지 않고 UTF-8 BOM만 변경
+function global:Test-Utf8Preamble([byte[]]$Content) {
+    $preamble = [Text.Encoding]::UTF8.GetPreamble()
+    if ($Content.Length -lt $preamble.Length) { return $false }
+    return [Linq.Enumerable]::SequenceEqual($preamble, [byte[]]$Content[0..($preamble.Length - 1)])
+}
+
 function global:Add-Bom($Path) {
-    $Path = Resolve-Path -Path $Path -ErrorAction Stop
-    Set-Writable $Path
-
-    # Read the first three bytes of the file
-    $bytes = [System.IO.File]::ReadAllBytes($Path)[0..2]
-
-    # Check if the bytes match the UTF-8 BOM (0xEF, 0xBB, 0xBF)
-    if ($bytes[0] -ne 0xEF -or $bytes[1] -ne 0xBB -or $bytes[2] -ne 0xBF) {
-        # BOM not found, so add it
-        $bom = [byte[]](0xEF, 0xBB, 0xBF)
-        $content = [System.IO.File]::ReadAllBytes($Path)
-        [System.IO.File]::WriteAllBytes($Path, $bom + $content)
-        Write-Output "BOM added to the file."
-    }
-    else {
+    $file = Get-Item -LiteralPath $Path -ErrorAction Stop
+    $content = [IO.File]::ReadAllBytes($file.FullName)
+    if (Test-Utf8Preamble $content) {
         Write-Output "The file already starts with a UTF-8 BOM."
+        return
     }
+
+    Set-Writable $file
+    [IO.File]::WriteAllBytes($file.FullName, [Text.Encoding]::UTF8.GetPreamble() + $content)
+    Write-Output "BOM added to the file."
 }
 
 function global:Test-Bom($Path) {
-    $Path = Resolve-Path -Path $Path -ErrorAction Stop
-
-    # Read the first three bytes of the file
-    $bytes = [System.IO.File]::ReadAllBytes($Path)[0..2]
-    # Check if the bytes match the UTF-8 BOM (0xEF, 0xBB, 0xBF)
-    if ($bytes[0] -ne 0xEF -or $bytes[1] -ne 0xBB -or $bytes[2] -ne 0xBF) {
-        Write-Output "NO BOM : $Path"
+    $file = Get-Item -LiteralPath $Path -ErrorAction Stop
+    $reader = [IO.BinaryReader]::new($file.OpenRead())
+    try {
+        $prefix = $reader.ReadBytes([Text.Encoding]::UTF8.GetPreamble().Length)
+    }
+    finally {
+        $reader.Dispose()
+    }
+    if (Test-Utf8Preamble $prefix) {
+        Write-Output "BOM : $($file.FullName)"
     }
     else {
-        Write-Output "BOM : $Path"
+        Write-Output "NO BOM : $($file.FullName)"
     }
 }
 
 function global:Remove-Bom($Path) {
-    $Path = Resolve-Path -Path $Path -ErrorAction Stop
-    Set-Writable $Path
-
-    # Read the first three bytes of the file
-    $bytes = [System.IO.File]::ReadAllBytes($Path)[0..2]
-
-    # Check if the bytes match the UTF-8 BOM (0xEF, 0xBB, 0xBF)
-    if ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
-        # BOM found, so remove it
-        $content = [System.IO.File]::ReadAllBytes($Path)
-        [System.IO.File]::WriteAllBytes($Path, $content[3..($content.Length - 1)])
-        Write-Output "BOM removed from the file."
-    }
-    else {
+    $file = Get-Item -LiteralPath $Path -ErrorAction Stop
+    $content = [IO.File]::ReadAllBytes($file.FullName)
+    if (-not (Test-Utf8Preamble $content)) {
         Write-Output "The file does not start with a UTF-8 BOM."
+        return
     }
+
+    Set-Writable $file
+    $offset = [Text.Encoding]::UTF8.GetPreamble().Length
+    $payload = [byte[]]::new($content.Length - $offset)
+    [Array]::Copy($content, $offset, $payload, 0, $payload.Length)
+    [IO.File]::WriteAllBytes($file.FullName, $payload)
+    Write-Output "BOM removed from the file."
 }
 
 function global:ConvertFrom-CRLF($Path) {
-    $Path = Resolve-Path -Path $Path -ErrorAction Stop
-    Set-Writable $Path
-
-    # Read the content of the file
-    $content = Get-Content -Path $Path -Raw
-
-    # Replace CRLF (Windows) line endings with LF (Unix) line endings
-    $content = $content -replace "`r`n", "`n"
-
-    # Write the modified content back to the file
-    Set-Content -Path $Path -Value $content
-
+    $file = Get-Item -LiteralPath $Path -ErrorAction Stop
+    $content = [IO.File]::ReadAllText($file.FullName)
+    Set-Writable $file
+    [IO.File]::WriteAllText($file.FullName, $content.Replace("`r`n", "`n"))
     Write-Output "CRLF line endings replaced with LF line endings."
-}
-
-function global:Set-Writable($Path) {
-    Set-ItemProperty -Path $Path -Name IsReadOnly -Value $false
 }
 
 function global:Reload {
@@ -172,30 +165,27 @@ function global:Reload {
 }
 
 function global:Search-Winget {
-    $PACKAGE = & { $ErrorActionPreference = 'SilentlyContinue'; winget search "" | Select-Object -Skip 5 | fzf }
-    if (-not $PACKAGE) { return }
-    $list = $PACKAGE.Trim() -split '\s\s+'
-    $ID = $list[1]
-    if (-not $ID) { return }
-    $ANSWER = Read-Host "Install ${ID}? (y/n)"
-    if ($ANSWER -eq "y") {
-        winget install "${ID}"
+    $selectedPackage = & { $ErrorActionPreference = 'SilentlyContinue'; winget search "" | Select-Object -Skip 5 | fzf }
+    if (-not $selectedPackage) { return }
+    $columns = $selectedPackage.Trim() -split '\s\s+'
+    $packageId = $columns[1]
+    if (-not $packageId) { return }
+    $answer = Read-Host "Install $packageId? (y/n)"
+    if ($answer -eq "y") {
+        winget install "$packageId"
     }
 }
 
 Set-Alias -Name touch -Value Touch-File
 function Touch-File {
-    $file = $args[0]
-    if ($file -eq $null) {
-        throw "No filename supplied"
-    }
+    param([Parameter(Mandatory)][string]$Path)
 
-    if (Test-Path $file) {
-        (Get-ChildItem $file).LastWriteTime = Get-Date
+    $file = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    if ($null -eq $file) {
+        $null = New-Item -ItemType File -Path $Path -ErrorAction Stop
+        return
     }
-    else {
-        echo $null > $file
-    }
+    $file.LastWriteTime = Get-Date
 }
 
 
@@ -230,14 +220,14 @@ function global:Set-DotEnv {
         }
 
         # KEY=VALUE 파싱 (값에 = 이 포함되어도 처리)
-        $idx = $line.IndexOf('=')
-        if ($idx -lt 1) {
+        $separatorIndex = $line.IndexOf('=')
+        if ($separatorIndex -lt 1) {
             Write-Warning "잘못된 형식의 줄을 건너뜁니다: $line"
             return
         }
 
-        $key = $line.Substring(0, $idx).Trim()
-        $value = $line.Substring($idx + 1).Trim()
+        $key = $line.Substring(0, $separatorIndex).Trim()
+        $value = $line.Substring($separatorIndex + 1).Trim()
 
         # 따옴표 제거 ("value" 또는 'value')
         if ($value.Length -ge 2) {
@@ -265,12 +255,12 @@ function global:Set-DotEnv {
 # ~/.config/my-ps-scripts/*.ps1 로드 (파일명 순, 하나가 깨져도 나머지는 로드)
 $myPsScripts = Join-Path $HOME '.config\my-ps-scripts'
 if (Test-Path -Path $myPsScripts -PathType Container) {
-    foreach ($s in Get-ChildItem -Path $myPsScripts -Filter '*.ps1' -File | Sort-Object Name) {
+    foreach ($scriptFile in Get-ChildItem -Path $myPsScripts -Filter '*.ps1' -File | Sort-Object Name) {
         try {
-            . $s.FullName
+            . $scriptFile.FullName
         }
         catch {
-            Write-Warning "프로필 스크립트 로드 실패: $($s.Name) - $($_.Exception.Message)"
+            Write-Warning "프로필 스크립트 로드 실패: $($scriptFile.Name) - $($_.Exception.Message)"
         }
     }
 }

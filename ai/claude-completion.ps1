@@ -125,25 +125,25 @@ Register-ArgumentCompleter -Native -CommandName 'claude' -ScriptBlock {
 
     # Find the token immediately preceding the word being completed.
     $elements = $commandAst.CommandElements
-    $prevToken = $null
+    $previousToken = $null
     if ($elements.Count -ge 1) {
         $lastText = $elements[-1].Extent.Text
         if ($lastText -eq $word -and $elements.Count -ge 2) {
-            $prevToken = $elements[-2].Extent.Text
+            $previousToken = $elements[-2].Extent.Text
         }
         elseif ($lastText -ne $word) {
-            $prevToken = $lastText
+            $previousToken = $lastText
         }
     }
 
     # If the previous token is a choice-type option, complete its choices.
-    if ($prevToken) {
-        $opt = $script:ClaudeOptions | Where-Object { $_.Name -eq $prevToken -and $_.Choices } | Select-Object -First 1
-        if ($opt) {
-            return $opt.Choices |
+    if ($previousToken) {
+        $choiceOption = $script:ClaudeOptions | Where-Object { $_.Name -eq $previousToken -and $_.Choices } | Select-Object -First 1
+        if ($choiceOption) {
+            return $choiceOption.Choices |
                 Where-Object { $_ -like "$word*" } |
                 ForEach-Object {
-                    [CompletionResult]::new($_, $_, [CompletionResultType]::ParameterValue, "$($opt.Name): $_")
+                    [CompletionResult]::new($_, $_, [CompletionResultType]::ParameterValue, "$($choiceOption.Name): $_")
                 }
         }
     }
@@ -153,27 +153,27 @@ Register-ArgumentCompleter -Native -CommandName 'claude' -ScriptBlock {
 
     if ($word -like '-*') {
         # Completing an option flag.
-        foreach ($o in $script:ClaudeOptions) {
-            if ($o.Name -like "$word*") {
-                $tooltip = $o.Description
-                if ($o.Choices) { $tooltip += " (choices: $($o.Choices -join ', '))" }
-                $results.Add([CompletionResult]::new($o.Name, $o.Name, [CompletionResultType]::ParameterName, $tooltip))
+        foreach ($option in $script:ClaudeOptions) {
+            if ($option.Name -like "$word*") {
+                $tooltip = $option.Description
+                if ($option.Choices) { $tooltip += " (choices: $($option.Choices -join ', '))" }
+                $results.Add([CompletionResult]::new($option.Name, $option.Name, [CompletionResultType]::ParameterName, $tooltip))
             }
         }
     }
     else {
         # Completing a subcommand (only meaningful as the first non-option token).
         $hasCommand = $false
-        foreach ($e in $elements) {
-            $t = $e.Extent.Text
-            if ($t -eq 'claude') { continue }
-            if ($t -eq $word) { continue }
-            if ($t -notlike '-*') { $hasCommand = $true; break }
+        foreach ($element in $elements) {
+            $tokenText = $element.Extent.Text
+            if ($tokenText -eq 'claude') { continue }
+            if ($tokenText -eq $word) { continue }
+            if ($tokenText -notlike '-*') { $hasCommand = $true; break }
         }
         if (-not $hasCommand) {
-            foreach ($c in $script:ClaudeCommands) {
-                if ($c.Name -like "$word*") {
-                    $results.Add([CompletionResult]::new($c.Name, $c.Name, [CompletionResultType]::Command, $c.Description))
+            foreach ($command in $script:ClaudeCommands) {
+                if ($command.Name -like "$word*") {
+                    $results.Add([CompletionResult]::new($command.Name, $command.Name, [CompletionResultType]::Command, $command.Description))
                 }
             }
         }

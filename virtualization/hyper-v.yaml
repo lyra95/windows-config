@@ -1,0 +1,66 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+directives:
+  securityContext: elevated
+
+resources:
+  - name: hyper-v-all
+    type: Microsoft.Windows/OptionalFeatureList
+    properties:
+      features:
+        - featureName: Microsoft-Hyper-V-All
+          state: Installed
+
+  - name: hyper-v-platform
+    type: Microsoft.Windows/OptionalFeatureList
+    dependsOn:
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-all')]"
+    properties:
+      features:
+        - featureName: Microsoft-Hyper-V
+          state: Installed
+
+  - name: hyper-v-hypervisor
+    type: Microsoft.Windows/OptionalFeatureList
+    dependsOn:
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-platform')]"
+    properties:
+      features:
+        - featureName: Microsoft-Hyper-V-Hypervisor
+          state: Installed
+
+  - name: hyper-v-services
+    type: Microsoft.Windows/OptionalFeatureList
+    dependsOn:
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-hypervisor')]"
+    properties:
+      features:
+        - featureName: Microsoft-Hyper-V-Services
+          state: Installed
+
+  - name: hyper-v-tools
+    type: Microsoft.Windows/OptionalFeatureList
+    dependsOn:
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-all')]"
+    properties:
+      features:
+        - featureName: Microsoft-Hyper-V-Tools-All
+          state: Installed
+
+  - name: hyper-v-manager
+    type: Microsoft.Windows/OptionalFeatureList
+    dependsOn:
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-tools')]"
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-services')]"
+    properties:
+      features:
+        - featureName: Microsoft-Hyper-V-Management-Clients
+          state: Installed
+
+  - name: hyper-v-powershell
+    type: Microsoft.Windows/OptionalFeatureList
+    dependsOn:
+      - "[resourceId('Microsoft.Windows/OptionalFeatureList', 'hyper-v-tools')]"
+    properties:
+      features:
+        - featureName: Microsoft-Hyper-V-Management-PowerShell
+          state: Installed

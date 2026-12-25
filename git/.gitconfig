@@ -23,6 +23,3 @@
 
 [rebase]
         updateRefs = true
-
-[include]
-        path = "~/.gitconfig-user"

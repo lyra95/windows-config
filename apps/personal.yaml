@@ -1,0 +1,32 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+
+resources:
+  - name: discord
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Discord.Discord
+      source: winget
+
+  - name: steam
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Valve.Steam
+      source: winget
+
+  - name: parsec
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Parsec.Parsec
+      source: winget
+
+  - name: libreoffice
+    type: Microsoft.WinGet/Package
+    properties:
+      id: TheDocumentFoundation.LibreOffice
+      source: winget
+
+  - name: telegram
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Telegram.TelegramDesktop
+      source: winget
