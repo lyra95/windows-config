@@ -1,0 +1,39 @@
+# https://github.com/microsoft/winget-dsc
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+
+properties:
+  resources:
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: vs-build-tools
+      settings:
+        id: Microsoft.VisualStudio.2022.BuildTools
+        source: winget
+
+    # C++ 워크로드만 설치된 경우에도 link.exe와 Windows SDK 누락을 감지하도록 둘 다 명시
+    - resource: Microsoft.VisualStudio.DSC/VSComponents
+      id: vc-tools
+      dependsOn:
+        - vs-build-tools
+      directives:
+        description: Rust MSVC 빌드에 필요한 C++ 빌드 도구와 Windows SDK 설치
+        securityContext: elevated
+      settings:
+        productId: Microsoft.VisualStudio.Product.BuildTools
+        channelId: VisualStudio.17.Release
+        components:
+          - Microsoft.VisualStudio.Workload.VCTools
+          - Microsoft.VisualStudio.Component.VC.Tools.x86.x64
+          - Microsoft.VisualStudio.Component.Windows11SDK.26100
+        includeRecommended: true
+
+    # Windows에서 rustup은 기본으로 stable MSVC 툴체인(rustc, cargo 포함)을 설치함
+    # GNU 툴체인도 필요하면 rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --component clippy
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: rustup
+      dependsOn:
+        - vc-tools
+      settings:
+        id: Rustlang.Rustup
+        source: winget
+
+  configurationVersion: 0.2.0
