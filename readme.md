@@ -117,6 +117,10 @@ DSC가 각각 `~/.common.gitconfig`과 프로필별 파일(`~/.home.gitconfig` �
 
 두 환경 모두 일반 사용자 구성에서 kubectl, Helm, Kustomize, Podman CLI와 Desktop, Rustup을 설치한다. Podman은 WSL을 사용하며 `docker.exe`를 Podman CLI에 연결한다. 개인 PC에서는 넥슨 플러그와 ComfyUI를, 회사 PC에서는 Perforce를 추가한다.
 
+## 시스템 로캘
+
+개인 PC의 관리자 구성에서만 `features/games/locale.yaml`을 포함한다. `lyra95.Locale/SystemLocale`의 `Name`은 비유니코드 프로그램에 사용할 시스템 로캘이다. 현재 값이 `ko-KR`과 다르면 변경하고 재부팅을 안내한다. 재부팅 후 관리자 PowerShell에서 `make test CONFIG=features/games/locale.yaml`로 확인한다.
+
 ## Rust 빌드 도구
 
 두 관리자 진입점은 `features/rust/system.yaml`을 포함한다. 빌드 도구만 별도로 적용할 때는 아래 명령을 관리자 PowerShell 7에서 실행한다. DSC의 `resourceDiscovery: duringDeployment`로 실행 중에 리소스를 검색하므로 같은 구성에서 PSGallery의 `Microsoft.VisualStudio.DSC` 모듈을 현재 사용자에게 설치하고 `VSComponents`를 사용한다.
@@ -186,7 +190,7 @@ PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋에서 한 줄 블록 예�
 YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 
 각 모듈의 `Examples/`에는 DSC YAML 예제가, `Tests/`에는 Pester 테스트가 있다.
-`make unit`은 임시 디렉터리에서 파일과 Git 설정을 검사하고 npm 호출은 모의 처리한다. PATH는 문자열로만 검사한다.
+`make unit`은 임시 디렉터리에서 파일과 Git 설정을 검사하고 npm 호출과 시스템 로캘 조회 및 변경은 모의 처리한다. PATH는 문자열로만 검사한다.
 Git과 npm.cmd가 필요하며 파일 링크 테스트는 현재 계정에 심볼릭 링크 생성 권한이 있어야 한다.
 
 `make check`는 저장소 파일과 PC 설정을 변경하지 않는다. PowerShell 린트는 `*.ps1`, `*.psm1`, `*.psd1` 파일만 검사한다.

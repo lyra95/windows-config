@@ -1,0 +1,9 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+directives:
+  securityContext: elevated
+
+resources:
+  - name: ExampleSystemLocale
+    type: lyra95.Locale/SystemLocale
+    properties:
+      Name: en-US

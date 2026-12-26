@@ -4,11 +4,6 @@ directives:
 
 resources:
   - name: SetSystemLocaleToKoKR
-    type: Microsoft.DSC.Transitional/PowerShellScript
+    type: lyra95.Locale/SystemLocale
     properties:
-      testScript: |
-        return (Get-WinSystemLocale -ErrorAction Stop).Name -eq 'ko-KR'
-      setScript: |
-        if ((Get-WinSystemLocale -ErrorAction Stop).Name -eq 'ko-KR') { return }
-        Set-WinSystemLocale -SystemLocale 'ko-KR' -ErrorAction Stop
-        Write-Warning 'Restart Windows to finish changing the system locale.'
+      Name: ko-KR
