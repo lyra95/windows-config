@@ -1,41 +1,24 @@
-# AGENTS.md
+# Windows 설정 저장소 작업 지침
 
-Personal Windows dotfiles. Preserve nearby Korean comment and commit-message style. Keep files UTF-8 without BOM.
+개인용과 회사용 Windows 환경을 DSC로 관리한다. 저장소 루트에서 PowerShell 7과 GNU Make를 사용한다. 설치와 적용 순서는 [README](readme.md), 코드 작성 기준은 [코딩 스타일](docs/coding-style/general.md)을 따른다.
 
-## Configuration
+파일은 UTF-8(BOM 없음)으로 저장한다. 주석과 커밋 메시지는 한국어로 작성한다.
 
-Use native DSC 3.4.0-preview.5 with `dsc config` from the repository root. The only exception is `bootstrap/winget.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7 and DSC. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for setup and updates.
+## 구성과 권한
 
-- Run the matching `personal.system.yaml` or `work.system.yaml` elevated. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
-- Both user entry points load bootstrap before the common user environment. Pass the entry point profile (personal or work) to `lyra95/Apps` and `lyra95/Git`. Keep app selection and Git identity mapping inside the respective resources. Use `default.yaml` for ordinary features and `default.dsc.configResource.yaml` for configuration resources. Use `make set CONFIG=...` and `make test CONFIG=...` to inherit `DSC_RESOURCE_PATH`. For direct DSC commands, set it as in the Makefile. Configuration resources resolve relative paths from their own directory. Bootstrap and profile scripts use the repository root.
-- Keep elevated features in the system entry points until DSC supports selective elevation. Use `directives.securityContext` on the document to require elevated or restricted execution. This does not trigger UAC. Include Kubernetes, Podman and Rustup in both user profiles.
-- Keep WSL and Hyper-V independent. Reboot manually before verification. Hyper-V requires firmware virtualization and a supported Windows edition. Do not create VMs or change the Podman provider.
-- Use `dsc config test -f .\personal.yaml` or the matching entry point to verify. Check nested `inDesiredState` as well as `hadErrors`. Do not run `set` just to validate edits.
+| 대상   | 개인                   | 회사               | 실행 권한           |
+| ------ | ---------------------- | ------------------ | ------------------- |
+| 사용자 | `personal.yaml`        | `work.yaml`        | 대상 사용자 일반 셸 |
+| 시스템 | `personal.system.yaml` | `work.system.yaml` | 관리자 셸           |
 
-## Hyper-V troubleshooting
+- 관리자 권한이 필요한 작업은 시스템 구성에 둔다. 문서의 `directives.securityContext`는 실행 권한을 검사하며 UAC를 요청하지 않는다.
+- 진입점에서 기능과 실행 순서를 조합한다. 순서가 필요하면 `dependsOn`에 `resourceId()`로 의존성을 명시한다. 앱 목록과 Git 사용자 선택은 각각 `features/apps/`, `features/git/`에서 관리한다.
+- 일반 기능은 `features/<기능>/default.yaml`로 두고 `Microsoft.DSC/Include`로 불러온다. 구성 리소스는 `default.dsc.configResource.yaml`에 정의하고 상대 경로는 해당 파일 위치를 기준으로 작성한다.
+- 기존 DSC 리소스와 `resources/` 구현을 먼저 확인한다. 새 리소스는 같은 설정을 두 번 적용해도 두 번째에는 변경이 없도록 만들고, 해당 리소스의 `Tests/`에 Pester 테스트를 추가한다.
+- 리소스 디렉터리 구조를 바꾸면 [makefile](makefile)의 `RESOURCE_DIRS`가 새 경로를 찾는지 확인한다.
 
-On Windows build 26300.9711, both the CLI and elevated module path stalled while DISM logged `DismHostManager` COM activation error `0x80040154`. Do not repeatedly start concurrent applies. If this occurs, stop the stalled attempt and try native DISM from an elevated shell, without automatic reboot:
+## 검증과 적용
 
-```powershell
-dism.exe /Online /Enable-Feature /FeatureName:Microsoft-Hyper-V-All /All /NoRestart
-dism.exe /Online /Get-Features /Format:Table /English
-```
-
-Check all seven `Microsoft-Hyper-V*` features for `Enabled` or `Enable Pending`. Exit code `3010` means success with a reboot required. Native DISM verification is separate from a successful YAML apply/test; do not report DSC verification as passed if its COM path still fails.
-
-If the Store `pwsh.exe` alias fails to show a UAC prompt, elevate `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`.
-
-## Game setup
-
-Include `features/games/default.yaml` only in `personal.yaml` and `features/games/locale.yaml` only in `personal.system.yaml`. Keep `-ErrorAction Stop` on `Set-WinSystemLocale` and verify after reboot with `dsc config test -f .\features\games\locale.yaml`.
-
-## Editing conventions
-
-- Keep `~/.gitconfig` a local regular file. Use one ordered `lyra95.Git/GitConfigSet` value array for the `~/.common.gitconfig` and the selected profile (`~/.home.gitconfig` or `~/.work.gitconfig`) includes. Keep host-specific credential providers out of the repository.
-- Follow [General Coding Style](docs/coding-style/general.md) for all code changes, including PowerShell embedded in DSC YAML.
-- Use `Microsoft.WinGet/Package`, `Microsoft.Windows/Registry`, `Microsoft.Windows/OptionalFeatureList` and `Microsoft.DSC/Include`. Use `Microsoft.DSC.Transitional/PowerShellScript` only when no existing resource or tool covers the task. Use resource-level `dependsOn` with DSC `resourceId()` expressions. Script tests return a Boolean. Keep set operations idempotent.
-- Use `lyra95.FileSystem/FileSymbolicLink` for Git includes, the PowerShell profile and Podman. Resolve paths dynamically and replace conflicting files without backups. Register Carapace only for Claude in `features/powershell/profile.ps1` so other CLI completers stay intact.
-- Check helpers under `Set-StrictMode -Version Latest`. Registry entries may lack properties such as DisplayName.
-- Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.
-- Run `make fmt` and `make check`. After editing the profile, run `Reload` in the live PowerShell session. Use `make test CONFIG=personal.yaml` or the appropriate entry point for machine state checks.
-- When changing non-WinGet installers, update the Makefile update targets in the same change if reliable automation exists. Otherwise document the update path beside the resource or in the README. Keep WinGet apps and speculative package managers out of these targets.
+- 저장소 검사는 `make fmt`와 `make check`로 실행한다. `make check`의 DSC 문서 해석 단계에서는 개별 리소스의 속성 스키마를 검사하지 않는다.
+- 실제 PC 상태는 표의 권한에 맞춰 `make test CONFIG=personal.yaml`처럼 대상 파일을 명시해 확인한다. [검사 스크립트](scripts/test.ps1)는 DSC 종료 코드가 0이어도 중첩된 리소스가 목표 상태와 다르면 실패한다.
+- `make set`과 `make test`는 리소스 검색 경로와 PowerShell 프로필 경로를 자동으로 설정한다. `make set`은 기존 파일을 심볼릭 링크로 교체할 수 있으므로 적용 요청이 있을 때만 실행한다.

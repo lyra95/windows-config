@@ -1,55 +1,6 @@
 # Windows 설정
 
-저장소 루트에서 실행한다.
-
-## 준비
-
-새 PC에서는 일반 Windows PowerShell에서 시작한다. Visual C++ x64 런타임이 없으면 WinGet 구성 작업자가 시작되지 않을 수 있으므로 먼저 설치한다.
-
-```powershell
-winget install --id Microsoft.VCRedist.2015+.x64 --exact --source winget --scope machine
-```
-
-`bootstrap/winget.yaml`은 PowerShell 7과 Microsoft DSC 프리뷰를 설치한다. DSC 설치 전에도 실행할 수 있도록 이 파일만 WinGet 구성 0.2를 사용한다.
-
-```powershell
-winget configure -f .\bootstrap\winget.yaml
-```
-
-Microsoft Store 사용이 제한된 PC에서는 아래 명령으로 PowerShell 7을 설치하고 [DSC 공식 릴리스](https://github.com/PowerShell/DSC/releases)에서 Windows용 MSIX 번들을 설치한다.
-
-```powershell
-winget install --id Microsoft.PowerShell --exact --source winget
-```
-
-Store 버전이 DSC 3.4.0-preview.5보다 낮으면 다음 명령으로 업데이트한다.
-
-```powershell
-Add-AppxPackage -Path https://github.com/PowerShell/DSC/releases/download/v3.4.0-preview.5/DSC-3.4.0-preview.5-Win.msixbundle
-```
-
-Windows용 preview.5에는 [registry.exe가 누락되어 있다](https://github.com/PowerShell/DSC/issues/1863). 이 버전에서는 [preview.4 x64 ZIP](https://github.com/PowerShell/DSC/releases/download/v3.4.0-preview.4/DSC-3.4.0-preview.4-x86_64-pc-windows-msvc.zip)의 서명된 `registry.exe`만 `~/.local/bin`에 복사한다. 시스템 구성 전에 관리자 PowerShell에서도 이 폴더가 PATH에 있어야 한다. 최초 설정에서 PATH에 아직 없다면 해당 세션에서 다음과 같이 추가한다.
-
-```powershell
-$env:Path += ";$HOME\.local\bin"
-dsc resource schema -r Microsoft.Windows/Registry
-```
-
-GNU Make가 없으면 구성 적용 전에 설치한다.
-
-```powershell
-winget install --id ezwinports.make --exact --source winget
-```
-
-새 PowerShell 7에서 GNU Make와 DSC 버전, 필수 리소스를 확인한다.
-
-```powershell
-make --version
-pwsh --version
-dsc --version
-dsc resource list Microsoft.WinGet/Package
-dsc resource list Microsoft.PowerShell.PSResourceGet/PSResourceList
-```
+새 PC에서는 [최초 설정](docs/initial-setup.md)을 먼저 마친다. 아래 명령은 저장소 루트에서 실행한다.
 
 ## 적용 순서
 
@@ -87,7 +38,7 @@ make set CONFIG=personal.yaml
 make test CONFIG=personal.yaml
 ```
 
-`make test`는 DSC 오류와 중첩된 리소스의 목표 상태를 함께 검사한다. 적용 후 터미널을 다시 열고 필요하면 [원격 데스크톱을 수동으로 설정한다](docs/settings.md).
+`make test`는 DSC 오류와 중첩된 리소스의 목표 상태를 함께 검사한다. 적용 후 터미널을 다시 열고 필요하면 [수동 설정](docs/manual-settings.md)을 참고해 원격 데스크톱을 켠다.
 
 ## 업데이트 (non-winget)
 
@@ -125,10 +76,6 @@ make test CONFIG=personal.yaml
 podman machine init에 저장 경로 옵션 없음 (https://github.com/containers/podman/issues/13984)
 init 전에 %USERPROFILE%\.local\share\containers\podman\machine\wsl\wsldist 를 지우고
 New-Item -ItemType Junction -Path <위 경로> -Target E:\podman\wsldist 로 정션 연결
-
-### 일부 손으로 설정해야 하는 경우
-
-`docs/settings.md`를 참고
 
 ### dsc preview 버전 사용
 
