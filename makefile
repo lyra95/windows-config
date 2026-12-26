@@ -1,4 +1,4 @@
-.PHONY: check fmt lint validate unit test update update-powershell update-npm
+.PHONY: check fmt lint validate unit set test update update-powershell update-npm
 
 CONFIG ?= personal.yaml
 PWSH := pwsh.exe -NoLogo -NoProfile -NonInteractive
@@ -23,6 +23,9 @@ lint:
 validate:
 	winget configure validate -f bootstrap/winget.yaml --disable-interactivity
 	$(PWSH) -File scripts/check.ps1
+
+set:
+	$(PWSH) -CommandWithArgs "$$env:PS_PROFILE_PATH = $$PROFILE.CurrentUserCurrentHost; dsc config set -f $$args[0]; exit $$LASTEXITCODE" "$(CONFIG)"
 
 test:
 	$(PWSH) -File scripts/test.ps1 -Path "$(CONFIG)"
