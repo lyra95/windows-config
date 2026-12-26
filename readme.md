@@ -182,6 +182,7 @@ treefmt .\features\powershell\profile.ps1         # 파일 하나만 포맷
 ```
 
 PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋에서 한 줄 블록 예외를 끄고 후행 공백을 정리한다.
+`PSAvoidTrailingWhitespace`는 여러 줄 문자열 안이나 백틱 뒤의 줄 끝 공백도 제거한다. 값에 필요한 공백은 `$text + '  '`처럼 명시한다.
 YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 
 각 모듈의 `Examples/`에는 DSC YAML 예제가, `Tests/`에는 Pester 테스트가 있다.
