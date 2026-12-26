@@ -7,6 +7,12 @@ properties:
         id: Microsoft.PowerShell
         source: winget
 
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: GnuMake
+      settings:
+        id: ezwinports.make
+        source: winget
+
     # TODO: configResource를 지원하는 안정판이 출시되면 Microsoft DSC 안정판(9NVTPZWRC6KQ)으로 전환한다.
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: MicrosoftDSCPreview

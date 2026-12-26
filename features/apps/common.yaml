@@ -61,12 +61,6 @@ resources:
       id: MikeFarah.yq
       source: winget
 
-  - name: GnuMake
-    type: Microsoft.WinGet/Package
-    properties:
-      id: ezwinports.make
-      source: winget
-
   - name: kakaotalk
     type: Microsoft.WinGet/Package
     properties:
