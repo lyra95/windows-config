@@ -23,14 +23,20 @@ class UserPathEntry {
         return $this.Get().Present
     }
 
-    [void] Set() {
-        $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    hidden [string] GetUpdatedPath([string]$userPath) {
         if ($this.ContainsDirectory($userPath)) {
-            return
+            return $userPath
         }
 
         # 기존 항목의 순서와 표기를 유지한다.
-        $newPath = (@($userPath, $this.Directory) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
-        [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
+        return (@($userPath, $this.Directory) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
+    }
+
+    [void] Set() {
+        $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+        $newPath = $this.GetUpdatedPath($userPath)
+        if ($newPath -cne $userPath) {
+            [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
+        }
     }
 }

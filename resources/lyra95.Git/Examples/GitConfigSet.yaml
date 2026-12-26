@@ -1,0 +1,10 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+resources:
+  - name: ExampleGitConfigSet
+    type: lyra95.Git/GitConfigSet
+    properties:
+      key: include.path
+      value:
+        - ~/.common.gitconfig
+        - ~/.home.gitconfig

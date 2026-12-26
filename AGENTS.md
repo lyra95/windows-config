@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Personal Windows dotfiles. No build, test suite, or CI. Preserve nearby Korean comment and commit-message style. Keep files UTF-8 without BOM.
+Personal Windows dotfiles. Pester tests for custom DSC resources. No build or CI. Preserve nearby Korean comment and commit-message style. Keep files UTF-8 without BOM.
 
 ## Configuration
 
@@ -38,7 +38,7 @@ Include `features/games/default.yaml` only in `personal.yaml` and `features/game
 - Use `lyra95.FileSystem/FileSymbolicLink` for Git includes, the PowerShell profile and Podman. Resolve paths dynamically and replace conflicting files without backups. Register Carapace only for Claude in `features/powershell/profile.ps1` so other CLI completers stay intact.
 - Check helpers under `Set-StrictMode -Version Latest`. Registry entries may lack properties such as DisplayName.
 - Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.
-- Run `make fmt` for treefmt and `make check` for static checks (`make lint` and `make validate`). After editing the profile, run `Reload` in the live PowerShell session. Use `make test CONFIG=personal.yaml` or the appropriate entry point for machine state checks. A mismatch returns a nonzero exit code.
+- Run `make fmt` for treefmt and `make check` for static checks (`make lint` and `make validate`) and Pester tests (`make unit`). After editing the profile, run `Reload` in the live PowerShell session. Use `make test CONFIG=personal.yaml` or the appropriate entry point for machine state checks. A mismatch returns a nonzero exit code.
 - When changing non-WinGet installers, update the Makefile update targets in the same change if reliable automation exists. Otherwise document the update path beside the resource or in the README. Keep WinGet apps and speculative package managers out of these targets.
 
 ## Non-WinGet updates

@@ -1,0 +1,8 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+resources:
+  - name: ExampleFileSymbolicLink
+    type: lyra95.FileSystem/FileSymbolicLink
+    properties:
+      path: "[path(envvar('TEMP'), 'dsc-example-link.yaml')]"
+      target: "[path(envvar('DSC_CONFIG_ROOT'), 'Directory.yaml')]"

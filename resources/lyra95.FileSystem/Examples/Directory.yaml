@@ -1,0 +1,7 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+resources:
+  - name: ExampleDirectory
+    type: lyra95.FileSystem/Directory
+    properties:
+      path: "[path(envvar('TEMP'), 'dsc-example')]"

@@ -35,7 +35,7 @@ $env:Path += ";$HOME\.local\bin"
 dsc resource schema -r Microsoft.Windows/Registry
 ```
 
-PowerShell 7에서 아래 리소스가 모두 표시되는지 확인한다. `bootstrap/dsc.yaml`은 포맷과 린트에 필요한 PSScriptAnalyzer를, `features/powershell/default.yaml`은 프로필에 필요한 PSFzf를 현재 사용자에게 설치한다. 검사 환경은 WinGet 1.30.320, DSC 3.4.0-preview.5, PowerShell 7.7.1(PSResourceGet 1.3.1)이다.
+PowerShell 7에서 아래 리소스가 모두 표시되는지 확인한다. `bootstrap/dsc.yaml`은 포맷과 린트에 필요한 PSScriptAnalyzer와 단위 테스트용 Pester를, `features/powershell/default.yaml`은 프로필에 필요한 PSFzf를 현재 사용자에게 설치한다. 검사 환경은 WinGet 1.30.320, DSC 3.4.0-preview.5, PowerShell 7.7.1(PSResourceGet 1.3.1)이다.
 
 ```powershell
 pwsh --version
@@ -153,7 +153,7 @@ make update-npm          # npm이 있으면 전역 패키지 업데이트
 
 ## 포맷과 검사
 
-저장소 루트에서 GNU Make를 실행한다. 기본 구성에 GNU Make(`ezwinports.make`), yq(mikefarah), PSScriptAnalyzer가 포함된다.
+저장소 루트에서 GNU Make를 실행한다. 기본 구성에 GNU Make(`ezwinports.make`), PSScriptAnalyzer, Pester 5가 포함된다.
 WinGet이 `make.exe`를 연결하므로 Make 설치 폴더를 PATH에 추가할 필요가 없다. 기존 PC에서는 `Get-Command make -All`로 우선순위를 확인한다. 기존 `GnuWin32.Make`와 해당 PATH 항목은 자동으로 제거하지 않는다.
 린트에는 uv의 `uvx`, 포맷에는 `treefmt`, `-CommandWithArgs`를 지원하는 PowerShell 7 및 Node.js와 npm이 필요하다.
 아래는 Go로 treefmt를 설치하고 빠진 도구를 준비하는 예시다.
@@ -162,16 +162,18 @@ WinGet이 `make.exe`를 연결하므로 Make 설치 폴더를 PATH에 추가할 
 go install github.com/numtide/treefmt/v2@v2.6.0
 winget install --id astral-sh.uv --exact --source winget
 Install-PSResource PSScriptAnalyzer -Scope CurrentUser -Repository PSGallery
+Install-PSResource Pester -Version '[5.5.0,6.0.0)' -Scope CurrentUser -Repository PSGallery
 ```
 
 Go 실행 파일 설치 경로(기본값 `$HOME\go\bin`)와 `npx`가 PATH에 있어야 한다.
 Prettier와 Taplo는 `npx`, yamllint는 `uvx`로 실행한다. 처음 실행할 때는 패키지를 내려받기 위해 네트워크 연결이 필요하다.
 
 ```powershell
-make                              # make check와 동일. lint와 validate 실행
+make                              # make check와 동일. lint, validate, unit 실행
 make fmt                          # treefmt로 파일 수정
 make lint                         # YAML 문법과 PowerShell 정적 분석
-make validate                     # DSC 문서와 리소스 속성, Include 경로, dependsOn 검사
+make validate                     # DSC 문서 구조, Include 경로, dependsOn 검사
+make unit                         # Pester로 커스텀 DSC 리소스 검사
 make test                         # 현재 PC와 personal.yaml 비교
 make test CONFIG=work.yaml         # 회사 PC
 make test CONFIG=personal.system.yaml # 개인 PC 관리자 PowerShell
@@ -182,9 +184,14 @@ treefmt .\features\powershell\profile.ps1         # 파일 하나만 포맷
 PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋에서 한 줄 블록 예외를 끄고 후행 공백을 정리한다.
 YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 
-`make check`는 파일과 PC 설정을 변경하지 않는다. 린트는 YAML 안의 PowerShell 스크립트도 검사한다.
-`bootstrap/winget.yaml`은 `winget configure validate`로 검사하고 나머지는 설치된 DSC와 리소스의 스키마로 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
-`resources/`의 PowerShell 클래스는 `*.dsc.adaptedResource.json`에 속성 스키마를 선언한다. 별도 매니페스트가 없는 `VSComponents`는 문서 구조와 의존성만 정적으로 검사한다. 속성과 설치 상태는 관리자 PowerShell에서 `make test CONFIG=features/rust/system.yaml`로 확인한다.
+각 모듈의 `Examples/`에는 DSC YAML 예제가, `Tests/`에는 Pester 테스트가 있다.
+`make unit`은 임시 디렉터리에서 파일과 Git 설정을 검사하고 npm 호출은 모의 처리한다. PATH는 문자열로만 검사한다.
+Git과 npm.cmd가 필요하며 파일 링크 테스트는 현재 계정에 심볼릭 링크 생성 권한이 있어야 한다.
+
+`make check`는 저장소 파일과 PC 설정을 변경하지 않는다. PowerShell 린트는 `*.ps1`, `*.psm1`, `*.psd1` 파일만 검사한다.
+`bootstrap/winget.yaml`은 `winget configure validate`로, `*.dsc.configResource.yaml`은 `dsc config validate`로 검사한다.
+나머지 DSC 문서는 `dsc config resolve`로 구성 구조, 매개변수, Include 경로와 의존성을 검사한다. `dependsOn`은 같은 문서의 `[resourceId('타입', '이름')]` 형식으로 작성한다.
+`resources/`의 PowerShell 클래스는 `*.dsc.adaptedResource.json`에 속성 스키마를 선언한다. `resolve`는 개별 리소스의 속성 스키마를 검사하지 않는다. 실제 속성과 설치 상태는 해당 구성의 `make test`로 확인한다. 예를 들어 `VSComponents`는 관리자 PowerShell에서 `make test CONFIG=features/rust/system.yaml`로 확인한다.
 `make test`는 실제로 `dsc config test`를 실행하며 오류가 있거나 목표 상태와 다른 리소스가 있으면 실패한다.
 
 ## 메모

@@ -1,8 +1,8 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
-  # 저장소의 PowerShell 포맷과 린트에 사용한다.
-  - name: PSScriptAnalyzer
+  # 저장소의 PowerShell 포맷, 린트, 단위 테스트에 사용한다.
+  - name: PowerShellTools
     type: Microsoft.PowerShell.PSResourceGet/PSResourceList
     properties:
       repositoryName: PSGallery
@@ -10,4 +10,7 @@ resources:
       resources:
         - name: PSScriptAnalyzer
           version: "*"
+          scope: CurrentUser
+        - name: Pester
+          version: "[[5.5.0,6.0.0)"
           scope: CurrentUser

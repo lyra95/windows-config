@@ -1,3 +1,13 @@
+# 셸 초기화와 자동완성을 위해 CLI가 생성한 PowerShell 코드를 실행한다.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingInvokeExpression', '')]
+# 자동완성 스크립트가 생성하는 전역 변수를 재사용한다.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidGlobalVars', 'global:__podmanCompleterBlock')]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidGlobalVars', 'global:__kubectlCompleterBlock')]
+# hosts와 known_hosts 파일 이름을 함수명에 유지한다.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', 'global:Open-Hosts')]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', 'global:Open-KnownHosts')]
+param()
+
 $PSDefaultParameterValues['*:Encoding'] = 'utf8'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 [Console]::InputEncoding = [System.Text.Encoding]::UTF8
