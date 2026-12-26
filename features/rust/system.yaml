@@ -1,8 +1,6 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 directives:
   securityContext: elevated
-  # 모듈을 설치한 뒤 VSComponents를 검색한다.
-  resourceDiscovery: duringDeployment
 
 resources:
   - name: VsBuildTools
@@ -11,28 +9,13 @@ resources:
       id: Microsoft.VisualStudio.2022.BuildTools
       source: winget
 
-  - name: VisualStudioDsc
-    type: Microsoft.PowerShell.PSResourceGet/PSResourceList
-    properties:
-      repositoryName: PSGallery
-      trustedRepository: true
-      resources:
-        - name: Microsoft.VisualStudio.DSC
-          version: "*"
-          scope: CurrentUser
-
   - name: VcTools
-    type: Microsoft.VisualStudio.DSC/VSComponents
-    directives:
-      requireAdapter: Microsoft.Adapter/PowerShell
+    type: lyra95.VisualStudio/BuildToolsComponents
     dependsOn:
       - "[resourceId('Microsoft.WinGet/Package', 'VsBuildTools')]"
-      - "[resourceId('Microsoft.PowerShell.PSResourceGet/PSResourceList', 'VisualStudioDsc')]"
     properties:
-      productId: Microsoft.VisualStudio.Product.BuildTools
-      channelId: VisualStudio.17.Release
-      includeRecommended: true
-      components:
+      ChannelId: VisualStudio.17.Release
+      Components:
         - Microsoft.VisualStudio.Workload.VCTools
         - Microsoft.VisualStudio.Component.VC.Tools.x86.x64
         - Microsoft.VisualStudio.Component.Windows11SDK.26100

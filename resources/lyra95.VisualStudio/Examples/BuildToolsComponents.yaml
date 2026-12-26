@@ -1,0 +1,11 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+directives:
+  securityContext: elevated
+
+resources:
+  - name: VcTools
+    type: lyra95.VisualStudio/BuildToolsComponents
+    properties:
+      ChannelId: VisualStudio.17.Release
+      Components:
+        - Microsoft.VisualStudio.Workload.VCTools

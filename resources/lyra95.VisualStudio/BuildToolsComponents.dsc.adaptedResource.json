@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/PowerShell/DSC/main/schemas/v3/bundled/resource/adapted/manifest.vscode.json",
+  "type": "lyra95.VisualStudio/BuildToolsComponents",
+  "kind": "resource",
+  "version": "1.0.0",
+  "capabilities": [
+    "get",
+    "test",
+    "set"
+  ],
+  "requireAdapter": "Microsoft.Adapter/PowerShell",
+  "path": "lyra95.VisualStudio.psd1",
+  "schema": {
+    "embedded": {
+      "type": "object",
+      "required": [
+        "ChannelId",
+        "Components"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ChannelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Components": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          }
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  }
+}

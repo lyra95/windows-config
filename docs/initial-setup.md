@@ -29,14 +29,15 @@ dsc resource list Microsoft.PowerShell.PSResourceGet/PSResourceList
 
 ## 3. 시스템 구성 적용 준비
 
-관리자 PowerShell 7에서 다음 두 명령이 오류 없이 스키마를 출력하는지 확인한다.
+관리자 PowerShell 7에서 두 실행 파일의 경로와 각 리소스의 스키마를 확인한다. `OptionalFeatureList`는 스키마가 내장되어 있어 `dism_dsc.exe`가 없어도 스키마 조회에 성공한다.
 
 ```powershell
+Get-Command registry.exe, dism_dsc.exe -CommandType Application -ErrorAction Stop
 dsc resource schema -r Microsoft.Windows/Registry
 dsc resource schema -r Microsoft.Windows/OptionalFeatureList
 ```
 
-실행 파일을 찾지 못하면 아래의 [DSC 실행 파일 누락](#dsc-실행-파일-누락)을 확인한다. 두 검사를 통과하면 [README의 적용 순서](../readme.md#적용-순서)에 따라 시스템 구성과 사용자 구성을 차례로 적용한다.
+실행 파일을 찾지 못하면 아래의 [DSC 실행 파일 누락](#dsc-실행-파일-누락)을 확인한다. 검사를 모두 통과하면 [README의 적용 순서](../readme.md#적용-순서)에 따라 시스템 구성과 사용자 구성을 차례로 적용한다.
 
 ## 알려진 문제
 
