@@ -46,7 +46,7 @@ dsc resource list Microsoft.PowerShell.PSResourceGet/PSResourceList
 
 ## 적용 순서
 
-1. PC에 맞는 시스템 구성을 관리자 PowerShell 7에서 적용한다. 두 구성 모두 공통 런타임과 개발자 모드, WSL, Hyper-V, Rust 빌드 도구를 준비한다. Hyper-V를 지원하는 Windows 에디션과 펌웨어 가상화가 필요하다. 개인 PC에서는 비유니코드 프로그램용 시스템 로캘도 한국어로 변경한다.
+1. PC에 맞는 시스템 구성을 관리자 PowerShell 7에서 적용한다. 두 구성 모두 공통 런타임, 개발자 모드, sudo, 전원 설정, WSL, Hyper-V, Rust 빌드 도구를 준비한다. Hyper-V를 지원하는 Windows 에디션과 펌웨어 가상화가 필요하다. 개인 PC에서는 비유니코드 프로그램용 시스템 로캘도 한국어로 변경한다.
 
 ```powershell
 # 개인 PC. 회사 PC에서는 work.system.yaml을 사용한다.
@@ -116,6 +116,12 @@ DSC가 각각 `~/.common.gitconfig`과 프로필별 파일(`~/.home.gitconfig` �
 | 회사 | `work.system.yaml`     | `work.yaml`     |
 
 두 환경 모두 일반 사용자 구성에서 kubectl, Helm, Kustomize, Podman CLI와 Desktop, Rustup을 설치한다. Podman은 WSL을 사용하며 `docker.exe`를 Podman CLI에 연결한다. 개인 PC에서는 넥슨 플러그와 ComfyUI를, 회사 PC에서는 Perforce를 추가한다.
+
+## sudo와 전원 설정
+
+두 관리자 구성은 `bootstrap/system.yaml`에서 개발자 모드와 Windows용 sudo를 켠다. sudo는 새 창에서 실행한다.
+
+`features/windows/default.yaml`은 `lyra95.Windows/PowerTimeout`으로 활성 전원 관리 옵션의 전원 연결 시 대기 시간을 설정한다. `SecondsAC`는 초 단위이며 0은 자동 전환 안 함을 뜻한다. 화면은 15분 후 끄고 절전과 최대 절전에는 자동으로 진입하지 않는다. 배터리 설정과 최대 절전 기능 자체는 변경하지 않는다. 전원 관리 옵션을 전환하면 새 옵션에서 구성을 다시 적용해야 한다.
 
 ## 시스템 로캘
 
@@ -190,7 +196,7 @@ PowerShell은 PSScriptAnalyzer의 Stroustrup 프리셋에서 한 줄 블록 예�
 YAML과 Markdown은 Prettier, TOML은 Taplo로 정리한다.
 
 각 모듈의 `Examples/`에는 DSC YAML 예제가, `Tests/`에는 Pester 테스트가 있다.
-`make unit`은 임시 디렉터리에서 파일과 Git 설정을 검사하고 npm 호출과 시스템 로캘 조회 및 변경은 모의 처리한다. PATH는 문자열로만 검사한다.
+`make unit`은 임시 디렉터리에서 파일과 Git 설정을 검사하고 npm, powercfg 호출과 시스템 로캘 조회 및 변경은 모의 처리한다. PATH는 문자열로만 검사한다.
 Git과 npm.cmd가 필요하며 파일 링크 테스트는 현재 계정에 심볼릭 링크 생성 권한이 있어야 한다.
 
 `make check`는 저장소 파일과 PC 설정을 변경하지 않는다. PowerShell 린트는 `*.ps1`, `*.psm1`, `*.psd1` 파일만 검사한다.

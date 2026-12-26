@@ -17,3 +17,12 @@ resources:
       valueName: AllowDevelopmentWithoutDevLicense
       valueData:
         DWord: 1
+
+  # 관리자 명령을 새 창에서 실행한다.
+  - name: EnableSudo
+    type: Microsoft.Windows/Registry
+    properties:
+      keyPath: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo
+      valueName: Enabled
+      valueData:
+        DWord: 1

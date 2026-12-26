@@ -10,6 +10,13 @@ resources:
     properties:
       configurationFile: ./bootstrap/system.yaml
 
+  - name: PowerSettings
+    type: Microsoft.DSC/Include
+    dependsOn:
+      - "[resourceId('Microsoft.DSC/Include', 'Bootstrap')]"
+    properties:
+      configurationFile: ./features/windows/default.yaml
+
   - name: WSL
     type: Microsoft.DSC/Include
     dependsOn:

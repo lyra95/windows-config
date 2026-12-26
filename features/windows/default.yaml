@@ -1,0 +1,22 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+directives:
+  securityContext: elevated
+
+resources:
+  - name: TurnOffDisplay
+    type: lyra95.Windows/PowerTimeout
+    properties:
+      Setting: Monitor
+      SecondsAC: 900
+
+  - name: DisableIdleSleep
+    type: lyra95.Windows/PowerTimeout
+    properties:
+      Setting: Standby
+      SecondsAC: 0
+
+  - name: DisableIdleHibernation
+    type: lyra95.Windows/PowerTimeout
+    properties:
+      Setting: Hibernate
+      SecondsAC: 0
