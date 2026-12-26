@@ -53,6 +53,8 @@ make update
 
 ## 포맷과 검사
 
+새 Windows 환경에서 구성 적용을 검증하려면 [Hyper-V E2E 테스트](docs/e2e.md)를 참고한다.
+
 GNU Make와 PowerShell 7에서 실행한다. 사용자 구성을 적용하기 전이라면 [검사에 필요한 PowerShell 모듈](bootstrap/dsc.yaml)을 먼저 설치한다.
 
 - 포맷에는 `treefmt`, `-CommandWithArgs`를 지원하는 PowerShell 7, `npx`가 필요하다.

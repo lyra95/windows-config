@@ -1,0 +1,8 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+directives:
+  securityContext: elevated
+resources:
+  - name: WindowsConfigE2E
+    type: lyra95.HyperV/LabMachine
+    properties:
+      Stage: Base

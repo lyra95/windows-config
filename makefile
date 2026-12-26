@@ -38,3 +38,23 @@ update-powershell:
 
 update-npm:
 	$(if $(shell where.exe npm.cmd 2>NUL),npm.cmd update --global,@echo Skipping npm update because npm.cmd was not found.)
+
+.PHONY: e2e-base e2e-create e2e-test e2e-reset e2e-destroy e2e-purge
+
+e2e-base: override STAGE := Base
+e2e-create: override STAGE := Child
+e2e-destroy: override STAGE := Absent
+e2e-purge: override STAGE := Purged
+e2e-base e2e-create e2e-destroy e2e-purge:
+	dsc config --parameter stage $(STAGE) set -f e2e/default.yaml
+
+e2e-reset:
+	"$(MAKE)" e2e-destroy
+	"$(MAKE)" e2e-create
+
+e2e-test:
+	$(PWSH) -File scripts/test.ps1 -Path e2e/default.yaml
+
+.PHONY: e2e-install
+e2e-install: e2e-base
+	$(PWSH) -File e2e/install.ps1
