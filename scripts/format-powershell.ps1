@@ -1,4 +1,3 @@
-# treefmt가 전달한 파일을 한 PowerShell 프로세스에서 처리
 param(
     [Parameter(Mandatory, ValueFromRemainingArguments)]
     [string[]]$Path

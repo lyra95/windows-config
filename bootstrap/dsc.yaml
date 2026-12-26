@@ -1,7 +1,6 @@
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
 
 resources:
-  # 저장소의 PowerShell 포맷, 린트, 단위 테스트에 사용한다.
   - name: PowerShellTools
     type: Microsoft.PowerShell.PSResourceGet/PSResourceList
     properties:

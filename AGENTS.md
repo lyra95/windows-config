@@ -1,20 +1,20 @@
 # AGENTS.md
 
-Personal Windows dotfiles. Pester tests for custom DSC resources. No build or CI. Preserve nearby Korean comment and commit-message style. Keep files UTF-8 without BOM.
+Personal Windows dotfiles. Preserve nearby Korean comment and commit-message style. Keep files UTF-8 without BOM.
 
 ## Configuration
 
-Use native DSC 3.4.0-preview.5 with `dsc config` from the repository root. The only exception is `bootstrap/winget.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7 and DSC. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for the file map, prerequisites and commands.
+Use native DSC 3.4.0-preview.5 with `dsc config` from the repository root. The only exception is `bootstrap/winget.yaml`, which uses WinGet Configuration 0.2 to install PowerShell 7 and DSC. Install the Visual C++ x64 runtime first on fresh machines. See `readme.md` for setup and updates.
 
-- Run the matching `personal.system.yaml` or `work.system.yaml` elevated for bootstrap, WSL, Hyper-V and Rust build tools. Only personal also configures the Korean system locale. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
-- Both user entry points load bootstrap before the common user environment. Pass the entry point profile (personal or work) to `lyra95/Apps` and `lyra95/Git`. Keep app selection and Git identity mapping inside the respective resources. Use `default.yaml` for ordinary features and `default.dsc.configResource.yaml` for configuration resources. Make discovers resource directories under `features/*` and `resources/*` for `DSC_RESOURCE_PATH`. For direct DSC commands follow `readme.md`. Configuration resources resolve relative paths from their own directory. Bootstrap and profile scripts use the repository root.
+- Run the matching `personal.system.yaml` or `work.system.yaml` elevated. Use `personal.yaml` or `work.yaml` from the intended user's normal shell. Never elevate the entire user configuration. Package installers may request UAC.
+- Both user entry points load bootstrap before the common user environment. Pass the entry point profile (personal or work) to `lyra95/Apps` and `lyra95/Git`. Keep app selection and Git identity mapping inside the respective resources. Use `default.yaml` for ordinary features and `default.dsc.configResource.yaml` for configuration resources. Set `DSC_RESOURCE_PATH` as documented in `readme.md` for direct DSC commands. Configuration resources resolve relative paths from their own directory. Bootstrap and profile scripts use the repository root.
 - Keep elevated features in the system entry points until DSC supports selective elevation. Use `directives.securityContext` on the document to require elevated or restricted execution. This does not trigger UAC. Include Kubernetes, Podman and Rustup in both user profiles.
 - Keep WSL and Hyper-V independent. Reboot manually before verification. Hyper-V requires firmware virtualization and a supported Windows edition. Do not create VMs or change the Podman provider.
 - Use `dsc config test -f .\personal.yaml` or the matching entry point to verify. Check nested `inDesiredState` as well as `hadErrors`. Do not run `set` just to validate edits.
 
 ## Hyper-V troubleshooting
 
-On Windows build 26300.9711, both the CLI and elevated module path stalled while DISM logged `DismHostManager` COM activation error `0x80040154`. This is different from the WSL CLI parsing error above. Do not repeatedly start concurrent applies. If this occurs, stop the stalled attempt and try native DISM from an elevated shell, without automatic reboot:
+On Windows build 26300.9711, both the CLI and elevated module path stalled while DISM logged `DismHostManager` COM activation error `0x80040154`. Do not repeatedly start concurrent applies. If this occurs, stop the stalled attempt and try native DISM from an elevated shell, without automatic reboot:
 
 ```powershell
 dism.exe /Online /Enable-Feature /FeatureName:Microsoft-Hyper-V-All /All /NoRestart
@@ -23,7 +23,7 @@ dism.exe /Online /Get-Features /Format:Table /English
 
 Check all seven `Microsoft-Hyper-V*` features for `Enabled` or `Enable Pending`. Exit code `3010` means success with a reboot required. Native DISM verification is separate from a successful YAML apply/test; do not report DSC verification as passed if its COM path still fails.
 
-On this build, native DISM succeeded from elevated Windows PowerShell (`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`): exit `3010`, all seven features `Enabled`. If launching elevation through the Store `pwsh.exe` app execution alias does not show a usable UAC prompt, use the explicit Windows PowerShell executable path.
+If the Store `pwsh.exe` alias fails to show a UAC prompt, elevate `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`.
 
 ## Game setup
 
@@ -32,22 +32,10 @@ Include `features/games/default.yaml` only in `personal.yaml` and `features/game
 ## Editing conventions
 
 - Keep `~/.gitconfig` a local regular file. Use one ordered `lyra95.Git/GitConfigSet` value array for the `~/.common.gitconfig` and the selected profile (`~/.home.gitconfig` or `~/.work.gitconfig`) includes. Keep host-specific credential providers out of the repository.
-
 - Follow [General Coding Style](docs/coding-style/general.md) for all code changes, including PowerShell embedded in DSC YAML.
 - Use `Microsoft.WinGet/Package`, `Microsoft.Windows/Registry`, `Microsoft.Windows/OptionalFeatureList` and `Microsoft.DSC/Include`. Use `Microsoft.DSC.Transitional/PowerShellScript` only when no existing resource or tool covers the task. Use resource-level `dependsOn` with DSC `resourceId()` expressions. Script tests return a Boolean. Keep set operations idempotent.
 - Use `lyra95.FileSystem/FileSymbolicLink` for Git includes, the PowerShell profile and Podman. Resolve paths dynamically and replace conflicting files without backups. Register Carapace only for Claude in `features/powershell/profile.ps1` so other CLI completers stay intact.
 - Check helpers under `Set-StrictMode -Version Latest`. Registry entries may lack properties such as DisplayName.
 - Add personal shell scripts to `~/.config/my-ps-scripts/`; the profile dot-sources `*.ps1` in filename order and warns on failures. Avoid expanding the profile for these scripts.
-- Run `make fmt` for treefmt and `make check` for static checks (`make lint` and `make validate`) and Pester tests (`make unit`). After editing the profile, run `Reload` in the live PowerShell session. Use `make test CONFIG=personal.yaml` or the appropriate entry point for machine state checks. A mismatch returns a nonzero exit code.
+- Run `make fmt` and `make check`. After editing the profile, run `Reload` in the live PowerShell session. Use `make test CONFIG=personal.yaml` or the appropriate entry point for machine state checks.
 - When changing non-WinGet installers, update the Makefile update targets in the same change if reliable automation exists. Otherwise document the update path beside the resource or in the README. Keep WinGet apps and speculative package managers out of these targets.
-
-## Non-WinGet updates
-
-Run from the repository root with GNU Make and PowerShell 7.
-
-```powershell
-make -n update
-make update
-```
-
-Handles PowerShell Gallery modules and global npm packages (including Codex). Update NVIDIA App and Podman Desktop through their own interfaces.

@@ -43,7 +43,6 @@ class GitConfigSet {
         }
 
         $path = Join-Path $env:USERPROFILE '.gitconfig'
-        # 첫 값으로 기존 목록을 교체한 뒤 나머지를 선언 순서대로 추가한다.
         $option = '--all'
         foreach ($entry in $this.Value) {
             git config set --file $path $option -- $this.Key "$entry"

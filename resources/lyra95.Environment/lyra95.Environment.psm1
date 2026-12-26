@@ -28,7 +28,6 @@ class UserPathEntry {
             return $userPath
         }
 
-        # 기존 항목의 순서와 표기를 유지한다.
         return (@($userPath, $this.Directory) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
     }
 

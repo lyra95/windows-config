@@ -12,20 +12,16 @@ $PSDefaultParameterValues['*:Encoding'] = 'utf8'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 [Console]::InputEncoding = [System.Text.Encoding]::UTF8
 
-# Starship
 Invoke-Expression (@(&starship init powershell --print-full-init) -join "`n")
 
-# file listup: Ctrl+t
 Set-PSReadLineKeyHandler -Chord 'Ctrl+t' -ScriptBlock {
     Invoke-FzfPsReadlineHandlerProvider
 }
 
-# command history: Ctrl+r
 Set-PSReadLineKeyHandler -Chord 'Ctrl+r' -ScriptBlock {
     Invoke-FzfPsReadlineHandlerHistory
 }
 
-# interactive 환경에서 winget search만 단독으로 실행하면 fzf로 검색
 Set-PSReadLineOption -CommandValidationHandler {
     param($commandAst)
 
@@ -38,7 +34,6 @@ Set-PSReadLineOption -CommandValidationHandler {
 # 기본값인 AcceptLine은 CommandValidationHandler를 호출하지 않아 winget search 치환을 위해 변경
 Set-PSReadLineKeyHandler -Chord Enter -Function ValidateAndAcceptLine
 
-# mac-like open command
 Set-Alias -Name open -Value Invoke-Item
 
 Set-Alias -Name which -Value Get-Command
@@ -52,7 +47,6 @@ function global:Open-KnownHosts {
     notepad.exe (Join-Path $HOME '.ssh\known_hosts')
 }
 
-# misc
 Set-PSReadLineOption -HistoryNoDuplicates:$True
 
 function Invoke-ExpressionGlobal {
@@ -72,17 +66,14 @@ function Invoke-ExpressionGlobal {
     }
 }
 
-# if codex is installed, set up completion
 if (Get-Command codex -ErrorAction SilentlyContinue) {
     Invoke-Expression (codex completion powershell | Out-String)
 }
 
-# Claude 전용 자동완성
 if (Get-Command carapace -CommandType Application -ErrorAction SilentlyContinue) {
     carapace claude powershell | Out-String | Invoke-Expression
 }
 
-# podman
 Set-Alias -Name docker -Value podman
 Register-ArgumentCompleter -CommandName 'podman', 'docker' -ScriptBlock {
     param($wordToComplete, $commandAst, $cursorPosition)
@@ -94,7 +85,6 @@ Register-ArgumentCompleter -CommandName 'podman', 'docker' -ScriptBlock {
     $global:__podmanCompleterBlock.Invoke($wordToComplete, $commandAst, $cursorPosition)
 }
 
-# kubectl
 if (Get-Command kubectl -ErrorAction SilentlyContinue) {
     Set-Alias -Name k -Value kubectl
     Register-ArgumentCompleter -CommandName 'kubectl', 'k' -ScriptBlock {
@@ -120,7 +110,6 @@ function global:Set-Writable($Path) {
     }
 }
 
-# 파일 내용은 다시 인코딩하지 않고 UTF-8 BOM만 변경
 function global:Test-Utf8Preamble([byte[]]$Content) {
     $preamble = [Text.Encoding]::UTF8.GetPreamble()
     if ($Content.Length -lt $preamble.Length) {
@@ -217,16 +206,13 @@ function Touch-File {
     $file.LastWriteTime = Get-Date
 }
 
-
 Set-Alias -Name dotenv -Value Set-DotEnv
 function global:Set-DotEnv {
     [CmdletBinding()]
     param(
-        # .env 파일 경로 (기본값: 현재 디렉토리의 .env)
         [Parameter(Position = 0)]
         [string]$Path = ".env",
 
-        # 이미 존재하는 환경변수를 덮어쓸지 여부
         [switch]$Override
     )
 
@@ -238,17 +224,14 @@ function global:Set-DotEnv {
     Get-Content -Path $Path -Encoding UTF8 | ForEach-Object {
         $line = $_.Trim()
 
-        # 빈 줄, 주석(#) 건너뛰기
         if ([string]::IsNullOrWhiteSpace($line) -or $line.StartsWith('#')) {
             return
         }
 
-        # "export KEY=VALUE" 형식 지원
         if ($line -match '^export\s+') {
             $line = $line -replace '^export\s+', ''
         }
 
-        # KEY=VALUE 파싱 (값에 = 이 포함되어도 처리)
         $separatorIndex = $line.IndexOf('=')
         if ($separatorIndex -lt 1) {
             Write-Warning "Skipping malformed line: $line"
@@ -258,7 +241,6 @@ function global:Set-DotEnv {
         $key = $line.Substring(0, $separatorIndex).Trim()
         $value = $line.Substring($separatorIndex + 1).Trim()
 
-        # 따옴표 제거 ("value" 또는 'value')
         if ($value.Length -ge 2) {
             if (($value.StartsWith('"') -and $value.EndsWith('"')) -or
                 ($value.StartsWith("'") -and $value.EndsWith("'"))) {
@@ -266,10 +248,8 @@ function global:Set-DotEnv {
             }
         }
 
-        # 큰따옴표 값의 이스케이프 처리 (\n, \t 등)
         $value = $value -replace '\\n', "`n" -replace '\\t', "`t"
 
-        # 기존 환경변수가 있고 -Override가 없으면 건너뛰기
         $existing = [Environment]::GetEnvironmentVariable($key, 'Process')
         if ($null -ne $existing -and -not $Override) {
             Write-Verbose "Skipping existing variable: $key"
@@ -281,7 +261,6 @@ function global:Set-DotEnv {
     }
 }
 
-# ~/.config/my-ps-scripts/*.ps1 로드 (파일명 순, 하나가 깨져도 나머지는 로드)
 $myPsScripts = Join-Path $HOME '.config\my-ps-scripts'
 if (Test-Path -Path $myPsScripts -PathType Container) {
     foreach ($scriptFile in Get-ChildItem -Path $myPsScripts -Filter '*.ps1' -File | Sort-Object Name) {

@@ -1,9 +1,7 @@
-# 저장소 루트에서 실행. DSC의 get/test/set 작업은 호출하지 않는다.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 
-# bootstrap/winget.yaml은 Makefile에서 winget configure validate로 검사한다.
 $documents = @(./scripts/get-files.ps1 yaml yml | Where-Object { $_ -ne 'bootstrap/winget.yaml' })
 $issues = [Collections.Generic.List[string]]::new()
 

@@ -1,4 +1,3 @@
-# Git 추적 파일과 무시되지 않은 미추적 파일을 저장소 루트 기준으로 출력한다.
 param(
     [Parameter(Mandatory, Position = 0, ValueFromRemainingArguments)]
     [string[]]$Extension
