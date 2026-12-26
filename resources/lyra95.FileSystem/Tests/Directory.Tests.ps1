@@ -1,7 +1,7 @@
 using module ../lyra95.FileSystem.psd1
 
 Describe 'Directory' {
-    It '상위 디렉터리까지 생성하고 다시 실행해도 기존 파일을 유지한다' {
+    It 'creates parent directories and preserves existing files on subsequent runs' {
         $directory = [Directory]::new()
         $directory.Path = Join-Path $TestDrive 'parent/child'
         $directory.Test() | Should -BeFalse

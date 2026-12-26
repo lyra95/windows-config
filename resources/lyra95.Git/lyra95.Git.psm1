@@ -17,7 +17,7 @@ class GitConfigSet {
             return $state
         }
         if ($item.LinkType -or $item.PSIsContainer) {
-            throw "일반 파일이 아닙니다. $path"
+            throw "Expected a regular file at $path"
         }
 
         # include한 파일의 값은 교체 대상에서 제외한다.
@@ -26,7 +26,7 @@ class GitConfigSet {
             return $state
         }
         if ($LASTEXITCODE -ne 0) {
-            throw "Git 설정 조회 실패 ($path, exit $LASTEXITCODE)"
+            throw "Failed to read Git configuration ($path, exit $LASTEXITCODE)"
         }
 
         $state.Value = ($values -join "`n").TrimEnd([char]0).Split([char]0)
@@ -48,7 +48,7 @@ class GitConfigSet {
         foreach ($entry in $this.Value) {
             git config set --file $path $option -- $this.Key "$entry"
             if ($LASTEXITCODE -ne 0) {
-                throw "Git 설정 변경 실패 ($($this.Key), exit $LASTEXITCODE)"
+                throw "Failed to update Git configuration ($($this.Key), exit $LASTEXITCODE)"
             }
             $option = '--append'
         }

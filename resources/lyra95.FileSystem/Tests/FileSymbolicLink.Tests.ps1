@@ -8,17 +8,17 @@ Describe 'FileSymbolicLink' {
         Set-Content $link.Path 'original'
     }
 
-    It '원본이 없으면 기존 파일을 보존한다' {
-        { $link.Set() } | Should -Throw '*링크 원본*'
+    It 'preserves the existing file when the link target is missing' {
+        { $link.Set() } | Should -Throw '*Link target not found*'
         Get-Content $link.Path | Should -BeExactly 'original'
     }
 
-    It '자기 자신을 링크 대상으로 지정할 수 없다' {
+    It 'rejects a link to itself' {
         $link.Target = $link.Path
-        { $link.Set() } | Should -Throw '*교체할 수 없는*'
+        { $link.Set() } | Should -Throw '*Cannot replace this path with a file link*'
     }
 
-    It '일반 파일을 링크로 교체하고 재실행해도 원본을 유지한다' {
+    It 'replaces a regular file with a link and preserves the target on subsequent runs' {
         Set-Content $link.Target 'target'
         $link.Test() | Should -BeFalse
         $link.Set()

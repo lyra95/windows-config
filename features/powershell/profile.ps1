@@ -206,7 +206,7 @@ function global:Search-Winget {
 
 Set-Alias -Name touch -Value Touch-File
 function Touch-File {
-    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '', Justification = 'Unix touch 명령과 이름을 맞춘다.')]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '', Justification = 'Match the Unix touch command.')]
     param([Parameter(Mandatory)][string]$Path)
 
     $file = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
@@ -231,7 +231,7 @@ function global:Set-DotEnv {
     )
 
     if (-not (Test-Path -Path $Path -PathType Leaf)) {
-        Write-Error "dotenv 파일을 찾을 수 없습니다: $Path"
+        Write-Error "Dotenv file not found: $Path"
         return
     }
 
@@ -251,7 +251,7 @@ function global:Set-DotEnv {
         # KEY=VALUE 파싱 (값에 = 이 포함되어도 처리)
         $separatorIndex = $line.IndexOf('=')
         if ($separatorIndex -lt 1) {
-            Write-Warning "잘못된 형식의 줄을 건너뜁니다: $line"
+            Write-Warning "Skipping malformed line: $line"
             return
         }
 
@@ -272,12 +272,12 @@ function global:Set-DotEnv {
         # 기존 환경변수가 있고 -Override가 없으면 건너뛰기
         $existing = [Environment]::GetEnvironmentVariable($key, 'Process')
         if ($null -ne $existing -and -not $Override) {
-            Write-Verbose "이미 존재하는 변수라 건너뜁니다: $key"
+            Write-Verbose "Skipping existing variable: $key"
             return
         }
 
         [Environment]::SetEnvironmentVariable($key, $value, 'Process')
-        Write-Verbose "로드됨: $key"
+        Write-Verbose "Loaded: $key"
     }
 }
 
@@ -289,7 +289,7 @@ if (Test-Path -Path $myPsScripts -PathType Container) {
             . $scriptFile.FullName
         }
         catch {
-            Write-Warning "프로필 스크립트 로드 실패: $($scriptFile.Name) - $($_.Exception.Message)"
+            Write-Warning "Failed to load profile script: $($scriptFile.Name) - $($_.Exception.Message)"
         }
     }
 }

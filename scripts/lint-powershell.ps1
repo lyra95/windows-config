@@ -17,6 +17,6 @@ foreach ($file in $Path) {
 }
 
 if ($issueCount) {
-    throw "PowerShell 검사 실패 (${issueCount}건)"
+    throw "PowerShell lint failed (issues: $issueCount)"
 }
-"PowerShell 검사 통과 ($($Path.Count)개)"
+"PowerShell lint passed (files: $($Path.Count))"

@@ -14,7 +14,7 @@ $extensions = foreach ($item in $Extension) {
 
 $files = git -C $root -c core.quotePath=false ls-files --cached --others --exclude-standard
 if ($LASTEXITCODE -ne 0) {
-    throw 'Git 파일 목록 조회 실패'
+    throw 'Failed to list Git files'
 }
 
 foreach ($file in $files) {

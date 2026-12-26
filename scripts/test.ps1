@@ -21,15 +21,15 @@ function Get-DscMismatch {
 $env:PS_PROFILE_PATH = $PROFILE.CurrentUserCurrentHost
 $output = dsc config test -f $Path -o json
 if ($LASTEXITCODE -ne 0) {
-    throw "DSC 검사 실패 ($Path, exit $LASTEXITCODE)"
+    throw "DSC test failed ($Path, exit $LASTEXITCODE)"
 }
 $report = $output | ConvertFrom-Json
 if ($report.hadErrors) {
-    throw "DSC 리소스 검사 오류 ($Path)"
+    throw "DSC resource test failed ($Path)"
 }
 
 $mismatches = @(Get-DscMismatch -Resources $report.results)
 if ($mismatches.Count) {
-    throw "목표 상태와 다른 리소스 ($Path) — $($mismatches -join ', ')"
+    throw "Resources outside the desired state ($Path) — $($mismatches -join ', ')"
 }
-"DSC 상태 일치 ($Path)"
+"DSC configuration is in the desired state ($Path)"

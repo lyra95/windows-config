@@ -13,7 +13,7 @@ class NpmGlobalPackage {
 
         $output = npm.cmd list --global --depth=0 --json
         if ($LASTEXITCODE -ne 0) {
-            throw "npm 전역 패키지 조회 실패 (exit $LASTEXITCODE)"
+            throw "Failed to list global npm packages (exit $LASTEXITCODE)"
         }
 
         $packages = $output | ConvertFrom-Json -AsHashtable -ErrorAction Stop
@@ -32,10 +32,10 @@ class NpmGlobalPackage {
 
         npm.cmd install --global -- $this.Name | Out-Null
         if ($LASTEXITCODE -ne 0) {
-            throw "$($this.Name) 설치 실패 (exit $LASTEXITCODE)"
+            throw "Failed to install $($this.Name) (exit $LASTEXITCODE)"
         }
         if (-not $this.Test()) {
-            throw "$($this.Name) 전역 설치를 확인할 수 없습니다."
+            throw "Could not verify global installation of $($this.Name)."
         }
     }
 }

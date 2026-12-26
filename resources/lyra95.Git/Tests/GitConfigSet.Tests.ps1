@@ -13,7 +13,7 @@ Describe 'GitConfigSet' {
         $env:USERPROFILE = $script:oldProfile
     }
 
-    It '값의 순서를 구분하고 중복 없이 교체한다' {
+    It 'detects changes in value order and replaces values without duplicates' {
         $config.Test() | Should -BeFalse
         $config.Set()
         $config.Get().Value | Should -Be @('common config', 'home')

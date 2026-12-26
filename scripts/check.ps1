@@ -13,7 +13,7 @@ foreach ($file in $documents) {
             # 종료 코드가 0이어도 valid가 false일 수 있다.
             $result = dsc config validate -f $file -o json | ConvertFrom-Json
             if ($LASTEXITCODE -ne 0 -or $result.valid -ne $true) {
-                throw 'DSC 구성 리소스 검증 실패'
+                throw 'Failed to validate DSC configuration resource'
             }
         }
         else {
@@ -23,7 +23,7 @@ foreach ($file in $documents) {
                 --preserve-properties lyra95.FileSystem/FileSymbolicLink `
                 --preserve-properties lyra95.FileSystem/Directory
             if ($LASTEXITCODE -ne 0) {
-                throw 'DSC 구성 해석 실패'
+                throw 'Failed to resolve DSC configuration'
             }
         }
     }
@@ -34,6 +34,6 @@ foreach ($file in $documents) {
 
 if ($issues.Count) {
     $issues | ForEach-Object { [Console]::Error.WriteLine($_) }
-    throw "DSC 구성 검사 실패 ($($issues.Count)건)"
+    throw "DSC validation failed (errors: $($issues.Count))"
 }
-"DSC 구성 검사 통과 ($($documents.Count)개)"
+"DSC validation passed (documents: $($documents.Count))"

@@ -53,11 +53,11 @@ class FileSymbolicLink {
         }
 
         if (-not (Test-Path -LiteralPath $this.Target -PathType Leaf)) {
-            throw "링크 원본을 찾을 수 없습니다. $($this.Target)"
+            throw "Link target not found: $($this.Target)"
         }
 
         if ([IO.Path]::GetFullPath($this.Path) -eq [IO.Path]::GetFullPath($this.Target) -or (Test-Path -LiteralPath $this.Path -PathType Container)) {
-            throw "파일 링크로 교체할 수 없는 경로입니다. $($this.Path)"
+            throw "Cannot replace this path with a file link: $($this.Path)"
         }
 
         $null = New-Item -ItemType SymbolicLink -Path $this.Path -Target $this.Target -Force -ErrorAction Stop

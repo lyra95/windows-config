@@ -38,4 +38,4 @@ update-powershell:
 	$(PWSH) -Command "Update-PSResource -Repository PSGallery -TrustRepository -ErrorAction Stop"
 
 update-npm:
-	$(if $(shell where.exe npm.cmd 2>NUL),npm.cmd update --global,@echo npm.cmd가 없어 건너뜁니다.)
+	$(if $(shell where.exe npm.cmd 2>NUL),npm.cmd update --global,@echo Skipping npm update because npm.cmd was not found.)

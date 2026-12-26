@@ -6,20 +6,20 @@ Describe 'UserPathEntry' {
         $entry.Directory = 'C:\Tools'
     }
 
-    It '공백과 대소문자가 달라도 기존 항목으로 인식한다' {
+    It 'recognizes existing entries regardless of case and surrounding whitespace' {
         $entry.ContainsDirectory('C:\bin; c:\tools ;C:\other') | Should -BeTrue
     }
 
-    It '부분 일치와 빈 PATH는 기존 항목으로 인식하지 않는다' {
+    It 'ignores partial matches and an empty PATH' {
         $entry.ContainsDirectory('C:\Tools2;C:\Tools\sub') | Should -BeFalse
         $entry.ContainsDirectory('') | Should -BeFalse
     }
 
-    It '여러 경로를 한 항목으로 추가할 수 없다' {
+    It 'rejects multiple paths in a single entry' {
         { $entry.Directory = 'C:\one;C:\two' } | Should -Throw
     }
 
-    It '기존 순서와 표기를 보존하며 새 항목을 한 번만 추가한다' {
+    It 'appends an entry only once and preserves the order and spelling of existing entries' {
         $updated = $entry.GetUpdatedPath('C:\bin; C:\Other')
         $updated | Should -BeExactly 'C:\bin; C:\Other;C:\Tools'
         $entry.GetUpdatedPath($updated) | Should -BeExactly $updated
